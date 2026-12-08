@@ -27,7 +27,7 @@ Für Google oder Outlook braucht die App eine eigene App-Registrierung (kostenlo
 
 - **Google:** in der [Cloud Console](https://console.cloud.google.com) ein Projekt anlegen, "Google Calendar API" und "Google Tasks API" aktivieren, OAuth-Client vom Typ "Desktop-App" erstellen. Client-ID und Client-Schlüssel eintragen.
 - **Outlook (privates Microsoft-Konto):** im [Azure-Portal](https://portal.azure.com) eine App für persönliche Konten registrieren, Plattform "Mobil- und Desktopanwendungen" mit `http://localhost`. Nur die Anwendungs-ID eintragen.
-- **Nextcloud (Aufgaben und Notizen):** unter Nextcloud → Einstellungen → Sicherheit ein App-Passwort erzeugen und mit Server-Adresse und Benutzername eintragen. Keine App-Registrierung nötig. Boards aus der Deck-App erscheinen bei den Aufgaben nur zum Lesen.
+- **Nextcloud (Aufgaben und Notizen):** unter Nextcloud → Einstellungen → Sicherheit ein App-Passwort erzeugen und mit Server-Adresse und Benutzername eintragen. Keine App-Registrierung nötig. Boards der Deck-App erscheinen als Aufgabenliste; neue Karten kommen in die erste Spalte.
 
 Welche Kalender eines Kontos angezeigt werden, ist dort abwählbar. Angemeldet wird im Browser. Die Anmeldung wird für den Windows-Benutzer verschlüsselt gespeichert.
 

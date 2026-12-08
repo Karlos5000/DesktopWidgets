@@ -20,10 +20,7 @@ public static class NextcloudAccount
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "DesktopWidgets", "nextcloud.json");
 
-    // Short, so a server that is switched off does not hold up the other accounts for long.
-    // No automatic redirects: .NET would follow without the password, which looks like a wrong one.
-    private static readonly HttpClient Http =
-        new(new HttpClientHandler { AllowAutoRedirect = false }) { Timeout = TimeSpan.FromSeconds(10) };
+    private static readonly HttpClient Http = Nextcloud.NewClient();
     private static Nextcloud? _client;
 
     public static Data Current { get; private set; } = Load();

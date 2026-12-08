@@ -17,6 +17,12 @@ public sealed partial class Nextcloud(string server, string user, string passwor
 
     private string _home = "";
 
+    // Short timeout, so a server that is switched off does not hold up the other accounts for long.
+    // No redirects: .NET would follow without the password, which looks like a wrong one.
+    // No cookies: after a request to the notes, Nextcloud rejects the tasks if the session comes along.
+    public static HttpClient NewClient() =>
+        new(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(10) };
+
     // "cloud.example.com/index.php/apps/..." and the like become the plain base address.
     public static string BaseAddress(string input)
     {
@@ -42,25 +48,37 @@ public sealed partial class Nextcloud(string server, string user, string passwor
             var todos = found
                 .Select(f => (Id: f.Href, Todo: Todo(f.Prop.Element(Cal + "calendar-data")?.Value ?? "")))
                 .Where(t => t.Todo.Count > 0).ToList();
-            // Deck shows its boards here too, but only to read. Each column comes as a task of its own.
+            // Deck shows its boards here too. Each column comes as a task of its own.
             var deck = href.Contains("/app-generated--") || todos.Any(t => IsColumn(t.Todo));
             var columns = todos.Where(t => IsColumn(t.Todo)).ToDictionary(t => Value(t.Todo, "UID")!,
                 t => Regex.Replace(Unescape(Value(t.Todo, "SUMMARY") ?? ""), "^List : ", ""));
+            var board = Board(href);
+            var readOnly = deck && board == "";
             var items = new List<TodoItem>();
             foreach (var (item, todo) in todos)
             {
                 if (IsColumn(todo) || Value(todo, "STATUS") is "COMPLETED" or "CANCELLED") continue;
                 var title = Unescape(Value(todo, "SUMMARY") ?? "").Trim();
-                items.Add(new TodoItem("nextcloud", href, item, title == "" ? "(ohne Titel)" : title, Due(Value(todo, "DUE")),
-                    deck, columns.GetValueOrDefault(Value(todo, "RELATED-TO") ?? "") ?? ""));
+                var stack = Value(todo, "RELATED-TO") ?? "";
+                // A card is changed through Deck, which wants board, column and card.
+                var card = board == "" ? "" : $"{CardPrefix}{board}/{Number(stack, "deck-stack-")}/{Number(Value(todo, "UID"), "deck-card-")}";
+                var complete = card != "" && !card.Contains("//") && !card.EndsWith('/');
+                items.Add(new TodoItem("nextcloud", href, complete ? card : item, title == "" ? "(ohne Titel)" : title,
+                    Due(Value(todo, "DUE")), deck && !complete, columns.GetValueOrDefault(stack) ?? ""));
             }
-            result.Add(new TaskGroup(new TaskList("nextcloud", href, name, deck), items));
+            result.Add(new TaskGroup(new TaskList("nextcloud", href, name, readOnly), items));
         }
         return result;
     }
 
     private static bool IsColumn(List<(string Name, string Value)> todo) =>
         Value(todo, "UID")?.StartsWith("deck-stack-") == true;
+
+    // The board number of a Deck list, empty for other lists.
+    private static string Board(string href) => Regex.Match(href, @"/app-generated--deck--board-(\d+)/").Groups[1].Value;
+
+    private static string Number(string? uid, string prefix) =>
+        Regex.Match(uid ?? "", $"^{prefix}(\\d+)$").Groups[1].Value;
 
     // Calendars that can hold tasks: path and name.
     private async Task<List<(string Href, string Name)>> ListsAsync()
@@ -107,6 +125,11 @@ public sealed partial class Nextcloud(string server, string user, string passwor
 
     public async Task AddTaskAsync(string listId, string title, DateTime? due)
     {
+        if (Board(listId) is { Length: > 0 } board)
+        {
+            await AddCardAsync(board, title, due);
+            return;
+        }
         var id = Guid.NewGuid().ToString();
         var now = Stamp();
         var lines = new List<string>
@@ -126,6 +149,11 @@ public sealed partial class Nextcloud(string server, string user, string passwor
     // Changes only the lines about being done; everything else set on the phone stays.
     public async Task SetDoneAsync(string listId, string taskId, bool done)
     {
+        if (IsCard(taskId))
+        {
+            await SetCardDoneAsync(taskId, done);
+            return;
+        }
         using var get = Request(HttpMethod.Get, taskId);
         using var current = await SendAsync(get);
         var ics = await current.Content.ReadAsStringAsync();
@@ -140,7 +168,8 @@ public sealed partial class Nextcloud(string server, string user, string passwor
 
     public async Task DeleteTaskAsync(string listId, string taskId)
     {
-        using var request = Request(HttpMethod.Delete, taskId);
+        using var request = Request(HttpMethod.Delete, IsCard(taskId) ? CardUrl(taskId) : taskId);
+        if (IsCard(taskId)) request.Headers.Add("OCS-APIRequest", "true");
         using var response = await SendAsync(request);
     }
 

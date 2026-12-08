@@ -232,7 +232,7 @@ public class TodoWindow : WidgetWindow
 
     private static void Delete(TodoItem item)
     {
-        var where = item.Source switch { "google" => "aus Google Tasks", "outlook" => "aus Microsoft To Do", "nextcloud" => "aus Nextcloud", _ => "auf diesem PC" };
+        var where = item.Source switch { "google" => "aus Google Tasks", "outlook" => "aus Microsoft To Do", "nextcloud" => Nextcloud.IsCard(item.Id) ? "aus Deck" : "aus Nextcloud", _ => "auf diesem PC" };
         if (MessageBox.Show($"\"{item.Title}\" {where} löschen?", "Aufgabe löschen",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             Try(() => TodoService.DeleteAsync(item));
