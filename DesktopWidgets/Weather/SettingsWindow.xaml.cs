@@ -12,7 +12,7 @@ public partial class SettingsWindow : Window
     private bool _loadingStations;
     private int _stationRequest;
 
-    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2, TodoTab = 3, NoteTab = 4;
+    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2, TodoTab = 3, NoteTab = 4, MusicTab = 5;
 
     public static void Open(int tab = WeatherTab)
     {
@@ -72,6 +72,13 @@ public partial class SettingsWindow : Window
         CalendarSizeSlider.Value = CalendarSettings.Current.Size;
         TodoSizeSlider.Value = Todos.TodoSettings.Current.Size;
         NoteSizeSlider.Value = Notes.NoteSettings.Current.Size;
+        MusicSizeSlider.Value = Music.MusicSettings.Current.Size;
+        MusicSizeSlider.ValueChanged += (_, _) =>
+        {
+            Music.MusicSettings.Current.Size = (int)MusicSizeSlider.Value;
+            Music.MusicSettings.Current.Save();
+            ShowSizes();
+        };
         ShowSizes();
         NoteSizeSlider.ValueChanged += (_, _) =>
         {
@@ -135,6 +142,7 @@ public partial class SettingsWindow : Window
         CalendarSizeLabel.Text = $"Kalender: {CalendarSettings.Current.Size} %";
         TodoSizeLabel.Text = $"Aufgaben: {Todos.TodoSettings.Current.Size} %";
         NoteSizeLabel.Text = $"Notizen: {Notes.NoteSettings.Current.Size} %";
+        MusicSizeLabel.Text = $"Musik: {Music.MusicSettings.Current.Size} %";
     }
 
     private void SetAppearance()

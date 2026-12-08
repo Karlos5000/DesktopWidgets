@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using DesktopWidgets.Agenda;
 using DesktopWidgets.Clocks;
+using DesktopWidgets.Music;
 using DesktopWidgets.Notes;
 using DesktopWidgets.Todos;
 using DesktopWidgets.Weather;
@@ -28,6 +29,7 @@ public partial class App : Application
         ("Kalender", true, () => new CalendarWindow()),
         ("Aufgaben", true, () => new TodoWindow()),
         ("Notizen", true, () => new NoteWindow()),
+        ("Musik", true, () => new MusicWindow()),
     ];
 
     private readonly Dictionary<string, WidgetWindow> _open = [];
