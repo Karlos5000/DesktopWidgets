@@ -16,6 +16,7 @@ Fehlt die .NET 10 Desktop Runtime, installiert das Setup sie mit.
 - **Aufgaben:** mehrere Listen (Google Tasks, Microsoft To Do, Nextcloud oder nur auf diesem PC), abhaken, Fälligkeit, Erinnerung am Fälligkeitstag
 - **Notizen:** die Titel aus der Nextcloud-App "Notizen" nach Kategorie; öffnen, ändern, kopieren, neu anlegen, löschen (mit Rückfrage)
 - **Musik:** zeigt und steuert, was in Spotify, Browser oder anderen Playern läuft; Radiosender suchen (radio-browser.info) oder eigene Stream-Adresse, als Favorit abspielen, mit Anzeige des laufenden Titels (wenn der Sender ihn mitschickt)
+- **Radiowecker:** jeder Wecker der Uhr kann statt des Wecktons einen Radio-Favoriten spielen, langsam lauter; ist der Sender nicht erreichbar, klingelt der normale Weckton. Für den Standby stellen Wecker einen Aktivierungszeitgeber (Windows muss ihn erlauben)
 - Kalender, Aufgaben, Notizen und Musik behalten eine einstellbare Höhe (Inhalt scrollt), damit sich Widgets bündig anreihen lassen
 - Looks "Modern" und "LCD", einstellbarer Live-Blur, Größe je Widget 50–150 %, Positionen fixierbar
 - Tray-Menü: Widgets ein/aus, Autostart, Updates

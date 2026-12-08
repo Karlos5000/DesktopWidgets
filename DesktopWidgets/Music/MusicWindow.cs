@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using DesktopWidgets.Clocks;
 using DesktopWidgets.Weather;
 
 namespace DesktopWidgets.Music;
@@ -35,12 +36,14 @@ public class MusicWindow : WidgetWindow
         _radio.Changed += ShowRadio;
         _radio.TitleChanged += ShowSong;
         _other.Changed += ShowOther;
+        Alerts.RadioAlarm += _radio.Stop;
         MusicSettings.Current.Changed += Render;
         Appearance.Changed += Render;
         Closed += (_, _) =>
         {
             _radio.Dispose(); // a closed widget plays nothing
             _other.Dispose();
+            Alerts.RadioAlarm -= _radio.Stop;
             MusicSettings.Current.Changed -= Render;
             Appearance.Changed -= Render;
         };

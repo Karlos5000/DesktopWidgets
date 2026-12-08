@@ -26,13 +26,19 @@
                 <CheckBox x:Name="DailyBox" Content="täglich" IsChecked="True" Margin="10,0" VerticalAlignment="Center"/>
                 <Button x:Name="AddAlarmButton" Content="Hinzufügen" Padding="10,2"/>
             </StackPanel>
+            <TextBlock Text="Weckton" Margin="0,6,0,4"/>
+            <ComboBox x:Name="AlarmSoundBox"/>
+            <TextBlock x:Name="AlarmVolumeLabel" Margin="0,6,0,2"/>
+            <Slider x:Name="AlarmVolumeSlider" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <ListBox x:Name="AlarmsBox" Height="100" Margin="0,6,0,0"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <Button x:Name="ToggleAlarmButton" Content="Ein/Aus" Padding="10,2"/>
                 <Button x:Name="RemoveAlarmButton" Content="Entfernen" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="AlarmSoundButton" Content="Ton übernehmen" Padding="10,2" Margin="6,0,0,0"
+                        ToolTip="Gibt dem markierten Wecker den oben gewählten Weckton"/>
             </StackPanel>
             <TextBlock x:Name="AlarmStatus" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
-                       Text="Klingelt nur, solange die Widget-App läuft und der PC wach ist."/>
+                       Text="Klingelt, solange die Widget-App läuft. Weckt den PC aus dem Standby, wenn Windows Aktivierungszeitgeber erlaubt. Ein heruntergefahrener PC bleibt aus."/>
         </StackPanel>
 
         <StackPanel Grid.Column="2">

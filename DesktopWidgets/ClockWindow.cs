@@ -292,7 +292,8 @@ public class ClockWindow : WidgetWindow
             time.Text = alarm.Time;
             time.Width = 62;
             var kind = Text(12, muted: true);
-            kind.Text = alarm.Daily ? "täglich" : "einmal";
+            kind.Text = (alarm.Daily ? "täglich" : "einmal") + (alarm.Radio is null ? "" : " ♪");
+            kind.ToolTip = alarm.Radio?.Name;
             var left = Text(12, muted: true, align: TextAlignment.Right);
             // Filled while the alarm is on. Saving rebuilds the widget.
             var power = Command(alarm.Enabled ? "An" : "Aus", () =>

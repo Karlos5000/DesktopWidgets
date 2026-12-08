@@ -1,6 +1,7 @@
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using DesktopWidgets.Music;
 using DesktopWidgets.Weather;
 
 namespace DesktopWidgets.Clocks;
@@ -14,8 +15,10 @@ public class Alarm
     public string Time { get; set; } = "07:00";
     public bool Daily { get; set; } = true;
     public bool Enabled { get; set; } = true;
+    public RadioStation? Radio { get; set; } // wakes with this station instead of the alarm sound
 
-    public override string ToString() => $"{Time}  {(Daily ? "täglich" : "einmal")}{(Enabled ? "" : "  (aus)")}";
+    public override string ToString() =>
+        $"{Time}  {(Daily ? "täglich" : "einmal")}{(Enabled ? "" : "  (aus)")}{(Radio is null ? "" : $"  ♪ {Radio.Name}")}";
 }
 
 public class ClockSettings
@@ -38,6 +41,7 @@ public class ClockSettings
     public int Size { get; set; } = 100; // percent
     public Look Look { get; set; } = Look.Modern;
     public bool ShowSeconds { get; set; } = true;
+    public int AlarmVolume { get; set; } = 50; // radio alarm, percent
     public bool ShowCalendar { get; set; } = true;
     public bool ShowStopwatch { get; set; } = true;
     public bool ShowTimer { get; set; } = true;

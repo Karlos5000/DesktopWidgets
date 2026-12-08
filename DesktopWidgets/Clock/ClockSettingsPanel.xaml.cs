@@ -1,12 +1,15 @@
 using System.Globalization;
 using System.Windows.Controls;
 using System.Windows.Input;
+using DesktopWidgets.Music;
 using DesktopWidgets.Weather;
 
 namespace DesktopWidgets.Clocks;
 
 public partial class ClockSettingsPanel : UserControl
 {
+    private List<RadioStation> _radios = []; // what the sound box offers after the alarm sound
+
     public ClockSettingsPanel()
     {
         InitializeComponent();
@@ -28,6 +31,8 @@ public partial class ClockSettingsPanel : UserControl
         TimerBox.IsChecked = settings.ShowTimer;
         AlarmsShownBox.IsChecked = settings.ShowAlarms;
         ShowLists();
+        AlarmVolumeSlider.Value = settings.AlarmVolume;
+        ShowVolume();
 
         // Attached after the initial values, so opening the window saves nothing.
         LayoutBox.SelectionChanged += (_, _) => Apply();
@@ -51,10 +56,26 @@ public partial class ClockSettingsPanel : UserControl
         };
 
         AddAlarmButton.Click += (_, _) => AddAlarm();
+        AlarmVolumeSlider.ValueChanged += (_, _) =>
+        {
+            ClockSettings.Current.AlarmVolume = (int)AlarmVolumeSlider.Value;
+            ClockSettings.Current.Save();
+            ShowVolume();
+        };
         ToggleAlarmButton.Click += (_, _) =>
         {
             if (AlarmsBox.SelectedItem is not Alarm alarm) return;
             alarm.Enabled = !alarm.Enabled;
+            Save();
+        };
+        AlarmSoundButton.Click += (_, _) =>
+        {
+            if (AlarmsBox.SelectedItem is not Alarm alarm)
+            {
+                AlarmStatus.Text = "Zuerst einen Wecker in der Liste anklicken.";
+                return;
+            }
+            alarm.Radio = ChosenRadio();
             Save();
         };
         RemoveAlarmButton.Click += (_, _) =>
@@ -65,6 +86,8 @@ public partial class ClockSettingsPanel : UserControl
         };
         // A one-time alarm switches itself off after ringing.
         Loaded += (_, _) => ClockSettings.Current.Changed += ShowLists;
+        // Again on every visit: favourites are added on the music tab.
+        Loaded += (_, _) => ShowSounds();
         Unloaded += (_, _) => ClockSettings.Current.Changed -= ShowLists;
     }
 
@@ -102,9 +125,24 @@ public partial class ClockSettingsPanel : UserControl
         {
             Time = time.ToString("HH:mm", CultureInfo.InvariantCulture),
             Daily = DailyBox.IsChecked == true,
+            Radio = ChosenRadio(),
         });
         Save();
     }
+
+    // null for the normal alarm sound.
+    private RadioStation? ChosenRadio() => AlarmSoundBox.SelectedIndex > 0 ? _radios[AlarmSoundBox.SelectedIndex - 1] : null;
+
+    private void ShowSounds()
+    {
+        var chosen = AlarmSoundBox.SelectedItem as string;
+        _radios = MusicSettings.Current.Favorites.ToList();
+        var names = _radios.Select(r => "Radio: " + r.Name).Prepend("Normaler Weckton").ToList();
+        AlarmSoundBox.ItemsSource = names;
+        AlarmSoundBox.SelectedIndex = Math.Max(0, names.IndexOf(chosen ?? ""));
+    }
+
+    private void ShowVolume() => AlarmVolumeLabel.Text = $"Lautstärke Radiowecker: {ClockSettings.Current.AlarmVolume} %";
 
     private void Apply()
     {
