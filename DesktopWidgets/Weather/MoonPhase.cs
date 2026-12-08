@@ -17,14 +17,14 @@ public static class MoonPhase
 
     public static string Name(double fraction) => ((int)Math.Floor(fraction * 8 + 0.5) % 8) switch
     {
-        0 => "Neumond",
-        1 => "Zunehmende Sichel",
-        2 => "Erstes Viertel",
-        3 => "Zunehmender Mond",
-        4 => "Vollmond",
-        5 => "Abnehmender Mond",
-        6 => "Letztes Viertel",
-        _ => "Abnehmende Sichel",
+        0 => L.T("Neumond", "New moon"),
+        1 => L.T("Zunehmende Sichel", "Waxing crescent"),
+        2 => L.T("Erstes Viertel", "First quarter"),
+        3 => L.T("Zunehmender Mond", "Waxing gibbous"),
+        4 => L.T("Vollmond", "Full moon"),
+        5 => L.T("Abnehmender Mond", "Waning gibbous"),
+        6 => L.T("Letztes Viertel", "Last quarter"),
+        _ => L.T("Abnehmende Sichel", "Waning crescent"),
     };
 
     // Next time the cycle reaches the target (0 = new moon, 0.5 = full moon).

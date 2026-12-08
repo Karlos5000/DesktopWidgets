@@ -10,7 +10,7 @@ internal static class NameDialog
     {
         var box = new TextBox { Text = name, Width = 280 };
         var ok = new Button { Content = "OK", Padding = new Thickness(20, 4, 20, 4), IsDefault = true };
-        var cancel = new Button { Content = "Abbrechen", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
+        var cancel = new Button { Content = L.T("Abbrechen", "Cancel"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         buttons.Children.Add(ok);
         buttons.Children.Add(cancel);

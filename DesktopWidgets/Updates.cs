@@ -15,7 +15,7 @@ public static class Updates
     public static bool IsInstalled => Manager.IsInstalled;
 
     public static string Version =>
-        Manager.CurrentVersion?.ToString() ?? "Entwicklerversion";
+        Manager.CurrentVersion?.ToString() ?? L.T("Entwicklerversion", "development build");
 
     // Quiet look in the background: the new version number, or null.
     public static async Task<string?> NewVersionAsync()
@@ -40,17 +40,17 @@ public static class Updates
         {
             if (!Manager.IsInstalled)
             {
-                Tell("Updates gibt es nur in der installierten Version (Setup von GitHub).");
+                Tell(L.T("Updates gibt es nur in der installierten Version (Setup von GitHub).", "Updates only work in the installed version (setup from GitHub)."));
                 return;
             }
             var update = await Manager.CheckForUpdatesAsync();
             if (update is null)
             {
-                Tell($"Du hast die neueste Version ({Version}).");
+                Tell(L.T($"Du hast die neueste Version ({Version}).", $"You have the latest version ({Version})."));
                 return;
             }
             var answer = MessageBox.Show(
-                $"Version {update.TargetFullRelease.Version} ist verfügbar (installiert: {Version}).\nJetzt laden und neu starten?",
+                L.T($"Version {update.TargetFullRelease.Version} ist verfügbar (installiert: {Version}).\nJetzt laden und neu starten?", $"Version {update.TargetFullRelease.Version} is available (installed: {Version}).\nDownload and restart now?"),
                 "Desktop Widgets", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (answer != MessageBoxResult.Yes) return;
 
@@ -61,7 +61,7 @@ public static class Updates
         }
         catch (Exception e)
         {
-            Tell($"Update nicht möglich:\n{e.Message}");
+            Tell(L.T($"Update nicht möglich:\n{e.Message}", $"Update not possible:\n{e.Message}"));
         }
         finally
         {

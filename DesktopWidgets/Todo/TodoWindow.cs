@@ -11,7 +11,7 @@ namespace DesktopWidgets.Todos;
 // One card per task list.
 public class TodoWindow : WidgetWindow
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+    private static readonly CultureInfo De = L.Culture;
 
     // "heute" and "überfällig" move on.
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(1) };
@@ -25,7 +25,7 @@ public class TodoWindow : WidgetWindow
     {
         Title = "Todo";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.TodoTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -51,7 +51,7 @@ public class TodoWindow : WidgetWindow
         var wide = s.Layout == Layout.Horizontal;
 
         var header = new DockPanel();
-        var add = Flat("+ Aufgabe", () => TaskDialog.Open());
+        var add = Flat(L.T("+ Aufgabe", "+ Task"), () => TaskDialog.Open());
         add.FontSize = 11;
         add.Padding = new Thickness(0);
         add.Margin = new Thickness(12, 0, 0, 0);
@@ -59,14 +59,14 @@ public class TodoWindow : WidgetWindow
         add.Width = 72;
         DockPanel.SetDock(add, Dock.Right);
         header.Children.Add(add);
-        header.Children.Add(_cards.Text("Aufgaben", 15));
+        header.Children.Add(_cards.Text(L.T("Aufgaben", "Tasks"), 15));
 
         var footer = new StackPanel();
         if (TodoService.LastDone is { } last)
-            footer.Children.Add(Footer($"✓ {last.Title}  ·  rückgängig", "Wieder als offen markieren",
+            footer.Children.Add(Footer(L.T($"✓ {last.Title}  ·  rückgängig", $"✓ {last.Title}  ·  undo"), L.T("Wieder als offen markieren", "Mark as open again"),
                 () => Try(() => TodoService.SetDoneAsync(last, false))));
         if (TodoService.Status != "")
-            footer.Children.Add(Footer($"{TodoService.Status}  ⟳", "Jetzt aktualisieren",
+            footer.Children.Add(Footer($"{TodoService.Status}  ⟳", L.T("Jetzt aktualisieren", "Refresh now"),
                 () => _ = TodoService.RefreshAsync()));
 
         var root = new DockPanel();
@@ -88,7 +88,7 @@ public class TodoWindow : WidgetWindow
                 columns.Children.Add(card);
             }
             if (columns.Children.Count == 0)
-                columns.Children.Add(_cards.Tile(_cards.Text("Alles erledigt ✓", 13, muted: true)));
+                columns.Children.Add(_cards.Tile(_cards.Text(L.T("Alles erledigt ✓", "All done ✓"), 13, muted: true)));
             root.Children.Add(columns);
         }
         else if (Current(lists) is { } current)
@@ -97,7 +97,7 @@ public class TodoWindow : WidgetWindow
         }
         else
         {
-            root.Children.Add(_cards.Tile(_cards.Text("Keine Liste ausgewählt.\nRechtsklick → Einstellungen", 13)));
+            root.Children.Add(_cards.Tile(_cards.Text(L.T("Keine Liste ausgewählt.\nRechtsklick → Einstellungen", "No list selected.\nRight-click → Settings"), 13)));
         }
 
         var frame = _cards.Frame(root);
@@ -137,7 +137,7 @@ public class TodoWindow : WidgetWindow
         label.TextTrimming = TextTrimming.CharacterEllipsis;
         label.MaxWidth = 210;
         var name = Flat(label, () => { });
-        name.ToolTip = "Liste wählen";
+        name.ToolTip = L.T("Liste wählen", "Choose list");
         name.Click += (_, _) =>
         {
             var menu = new ContextMenu { PlacementTarget = name };
@@ -154,7 +154,7 @@ public class TodoWindow : WidgetWindow
             }
             menu.IsOpen = true;
         };
-        if (current.List.ReadOnly) name.ToolTip = "Liste wählen (Deck: nur lesen, ändern in Nextcloud)";
+        if (current.List.ReadOnly) name.ToolTip = L.T("Liste wählen (Deck: nur lesen, ändern in Nextcloud)", "Choose list (Deck: read only, change in Nextcloud)");
         bar.Children.Add(name);
         return bar;
     }
@@ -184,7 +184,7 @@ public class TodoWindow : WidgetWindow
         var rows = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
         // Earliest due date first, tasks without one at the end.
         foreach (var item in group.Items.OrderBy(i => i.Due ?? DateTime.MaxValue)) rows.Children.Add(Row(item));
-        if (group.Items.Count == 0) rows.Children.Add(_cards.Text("Alles erledigt ✓", 13, muted: true));
+        if (group.Items.Count == 0) rows.Children.Add(_cards.Text(L.T("Alles erledigt ✓", "All done ✓"), 13, muted: true));
 
         var panel = new DockPanel();
         DockPanel.SetDock(heading, Dock.Top);
@@ -200,7 +200,7 @@ public class TodoWindow : WidgetWindow
         var done = Flat("○", () => Try(() => TodoService.SetDoneAsync(item, true)));
         done.Width = done.Height = 22;
         done.FontSize = 15;
-        done.ToolTip = "Erledigt";
+        done.ToolTip = L.T("Erledigt", "Done");
         done.Margin = new Thickness(0, 0, 6, 0);
         done.VerticalAlignment = VerticalAlignment.Top;
         DockPanel.SetDock(done, Dock.Left);
@@ -208,7 +208,7 @@ public class TodoWindow : WidgetWindow
 
         var remove = Flat("✕", () => Delete(item));
         remove.Width = remove.Height = 22;
-        remove.ToolTip = "Löschen";
+        remove.ToolTip = L.T("Löschen", "Delete");
         remove.VerticalAlignment = VerticalAlignment.Top;
         DockPanel.SetDock(remove, Dock.Right);
         if (!item.ReadOnly) row.Children.Add(remove);
@@ -219,10 +219,10 @@ public class TodoWindow : WidgetWindow
         if (item.Due is { } due)
         {
             var days = (due - DateTime.Today).Days;
-            var text = _cards.Text(days < 0 ? $"überfällig · {due.ToString("d. MMMM", De)}"
-                : days == 0 ? "heute"
-                : days == 1 ? "morgen"
-                : due.ToString("ddd, d. MMMM", De), 11, muted: days > 0);
+            var text = _cards.Text(days < 0 ? L.T($"überfällig · {due.ToString("d. MMMM", De)}", $"overdue · {due.ToString("d MMMM", De)}")
+                : days == 0 ? L.T("heute", "today")
+                : days == 1 ? L.T("morgen", "tomorrow")
+                : due.ToString(L.T("ddd, d. MMMM", "ddd, d MMMM"), De), 11, muted: days > 0);
             if (days < 0) text.Foreground = Brushes.Red;
             what.Children.Add(text);
         }
@@ -232,8 +232,8 @@ public class TodoWindow : WidgetWindow
 
     private static void Delete(TodoItem item)
     {
-        var where = item.Source switch { "google" => "aus Google Tasks", "outlook" => "aus Microsoft To Do", "nextcloud" => Nextcloud.IsCard(item.Id) ? "aus Deck" : "aus Nextcloud", _ => "auf diesem PC" };
-        if (MessageBox.Show($"\"{item.Title}\" {where} löschen?", "Aufgabe löschen",
+        var where = item.Source switch { "google" => L.T("aus Google Tasks", "from Google Tasks"), "outlook" => L.T("aus Microsoft To Do", "from Microsoft To Do"), "nextcloud" => Nextcloud.IsCard(item.Id) ? L.T("aus Deck", "from Deck") : L.T("aus Nextcloud", "from Nextcloud"), _ => L.T("auf diesem PC", "from this PC") };
+        if (MessageBox.Show(L.T($"\"{item.Title}\" {where} löschen?", $"Delete \"{item.Title}\" {where}?"), L.T("Aufgabe löschen", "Delete task"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             Try(() => TodoService.DeleteAsync(item));
     }
@@ -246,7 +246,7 @@ public class TodoWindow : WidgetWindow
         }
         catch (Exception e)
         {
-            MessageBox.Show($"Nicht gespeichert: {e.Message}", "Aufgaben");
+            MessageBox.Show(L.T($"Nicht gespeichert: {e.Message}", $"Not saved: {e.Message}"), L.T("Aufgaben", "Tasks"));
         }
     }
 

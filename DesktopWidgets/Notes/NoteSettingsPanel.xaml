@@ -1,6 +1,6 @@
 <UserControl x:Class="DesktopWidgets.Notes.NoteSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -9,7 +9,7 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Ausrichtung" Margin="0,0,0,4"/>
+            <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,0,0,4"/>
             <ComboBox x:Name="LayoutBox"/>
             <TextBlock Text="Look" Margin="0,12,0,4"/>
             <ComboBox x:Name="LookBox"/>
@@ -18,6 +18,6 @@
         </StackPanel>
 
         <TextBlock Grid.Column="2" Foreground="Gray" TextWrapping="Wrap"
-                   Text="Die Notizen kommen aus der Nextcloud-App 'Notizen'; Konto im Tab 'Konten'. Auf dem Desktop stehen nur die Titel, der Text erscheint erst beim Öffnen und wird nicht auf diesem PC gespeichert. Löschen geht im geöffneten Notizfenster, nach Rückfrage."/>
+                   Text="{l:Tr 'Die Notizen kommen aus der Nextcloud-App \'Notizen\'; Konto im Tab \'Konten\'. Auf dem Desktop stehen nur die Titel, der Text erscheint erst beim Öffnen und wird nicht auf diesem PC gespeichert. Löschen geht im geöffneten Notizfenster, nach Rückfrage.', 'Notes come from the Nextcloud app \'Notes\'; set up the account on the \'Accounts\' tab. The desktop shows titles only, the text appears when opened and is not stored on this PC. Delete in the open note window, after a confirmation.'}"/>
     </Grid>
 </UserControl>

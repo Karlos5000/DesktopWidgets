@@ -36,13 +36,13 @@ public partial class SettingsWindow : Window
         var settings = StationSettings.Current;
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
-        IconsBox.ItemsSource = new[] { "Farbig", "Linien (einfarbig)" };
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        IconsBox.ItemsSource = new[] { L.T("Farbig", "Colour"), L.T("Linien (einfarbig)", "Lines (one colour)") };
 
         DaysSlider.Maximum = StationSettings.MaxDays;
         DaysSlider.Value = settings.Days;
-        DaysLabel.Text = $"Vorschau-Tage: {settings.Days}";
+        DaysLabel.Text = L.T($"Vorschau-Tage: {settings.Days}", $"Forecast days: {settings.Days}");
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         IconsBox.SelectedIndex = (int)settings.Icons;
@@ -125,6 +125,9 @@ public partial class SettingsWindow : Window
             ShowSizes();
         };
 
+        LanguageBox.ItemsSource = new[] { "Deutsch", "English" };
+        LanguageBox.SelectedIndex = L.English ? 1 : 0;
+        LanguageBox.SelectionChanged += (_, _) => L.Switch(LanguageBox.SelectedIndex == 1);
         AutostartBox.IsChecked = Autostart.Enabled;
         AutostartBox.Click += (_, _) => Autostart.Enabled = AutostartBox.IsChecked == true;
         UpdateButton.Click += async (_, _) => await Updates.CheckAsync();
@@ -151,14 +154,14 @@ public partial class SettingsWindow : Window
 
     private void ShowSizes()
     {
-        ClockSizeLabel.Text = $"Uhr: {ClockSettings.Current.Size} %";
-        WeatherSizeLabel.Text = $"Wetter: {StationSettings.Current.Size} %";
-        CalendarSizeLabel.Text = $"Kalender: {CalendarSettings.Current.Size} %";
-        TodoSizeLabel.Text = $"Aufgaben: {Todos.TodoSettings.Current.Size} %";
-        NoteSizeLabel.Text = $"Notizen: {Notes.NoteSettings.Current.Size} %";
-        MusicSizeLabel.Text = $"Musik: {Music.MusicSettings.Current.Size} %";
-        LauncherSizeLabel.Text = $"Schnellstarter: {Launcher.LauncherSettings.Current.Size} %";
-        MonitorSizeLabel.Text = $"System-Monitor: {Monitoring.MonitorSettings.Current.Size} %";
+        ClockSizeLabel.Text = L.T($"Uhr: {ClockSettings.Current.Size} %", $"Clock: {ClockSettings.Current.Size} %");
+        WeatherSizeLabel.Text = L.T($"Wetter: {StationSettings.Current.Size} %", $"Weather: {StationSettings.Current.Size} %");
+        CalendarSizeLabel.Text = L.T($"Kalender: {CalendarSettings.Current.Size} %", $"Calendar: {CalendarSettings.Current.Size} %");
+        TodoSizeLabel.Text = L.T($"Aufgaben: {Todos.TodoSettings.Current.Size} %", $"Tasks: {Todos.TodoSettings.Current.Size} %");
+        NoteSizeLabel.Text = L.T($"Notizen: {Notes.NoteSettings.Current.Size} %", $"Notes: {Notes.NoteSettings.Current.Size} %");
+        MusicSizeLabel.Text = L.T($"Musik: {Music.MusicSettings.Current.Size} %", $"Music: {Music.MusicSettings.Current.Size} %");
+        LauncherSizeLabel.Text = L.T($"Schnellstarter: {Launcher.LauncherSettings.Current.Size} %", $"Launcher: {Launcher.LauncherSettings.Current.Size} %");
+        MonitorSizeLabel.Text = L.T($"System-Monitor: {Monitoring.MonitorSettings.Current.Size} %", $"System monitor: {Monitoring.MonitorSettings.Current.Size} %");
     }
 
     private void SetAppearance()
@@ -169,8 +172,8 @@ public partial class SettingsWindow : Window
 
     private void ShowAppearance()
     {
-        BlurLabel.Text = Appearance.Blur == 0 ? "Blur: aus (klar)" : $"Blur: {Appearance.Blur} %";
-        TintLabel.Text = $"Abdunkelung: {Appearance.Tint} %";
+        BlurLabel.Text = Appearance.Blur == 0 ? L.T("Blur: aus (klar)", "Blur: off (clear)") : $"Blur: {Appearance.Blur} %";
+        TintLabel.Text = L.T($"Abdunkelung: {Appearance.Tint} %", $"Darkening: {Appearance.Tint} %");
     }
 
     internal static List<KeyValuePair<string, string>> Countries()
@@ -179,26 +182,26 @@ public partial class SettingsWindow : Window
             .Select(culture => new RegionInfo(culture.Name))
             .Where(region => region.TwoLetterISORegionName.Length == 2 && char.IsLetter(region.TwoLetterISORegionName[0]))
             .DistinctBy(region => region.TwoLetterISORegionName)
-            .Select(region => KeyValuePair.Create(region.TwoLetterISORegionName, region.DisplayName))
+            .Select(region => KeyValuePair.Create(region.TwoLetterISORegionName, L.English ? region.EnglishName : region.DisplayName))
             .OrderBy(pair => pair.Value)
             .ToList();
-        countries.Insert(0, KeyValuePair.Create("", "Alle Länder"));
+        countries.Insert(0, KeyValuePair.Create("", L.T("Alle Länder", "All countries")));
         return countries;
     }
 
-    private void ShowPlace() => PlaceLabel.Text = $"Aktueller Ort: {StationSettings.Current.Place}";
+    private void ShowPlace() => PlaceLabel.Text = L.T($"Aktueller Ort: {StationSettings.Current.Place}", $"Current place: {StationSettings.Current.Place}");
 
     private async Task SearchAsync()
     {
         var name = SearchBox.Text.Trim();
         if (name.Length < 2) return;
 
-        SearchStatus.Text = "Suche …";
+        SearchStatus.Text = L.T("Suche …", "Searching …");
         var results = await Stations.SearchAsync(name, (string?)CountryBox.SelectedValue ?? "");
         ResultsBox.ItemsSource = results;
-        SearchStatus.Text = results is null ? "Suche fehlgeschlagen"
-            : results.Count == 0 ? "Nichts gefunden"
-            : "Ort anklicken";
+        SearchStatus.Text = results is null ? L.T("Suche fehlgeschlagen", "Search failed")
+            : results.Count == 0 ? L.T("Nichts gefunden", "Nothing found")
+            : L.T("Ort anklicken", "Click a place");
     }
 
     private async Task SelectPlaceAsync()
@@ -227,7 +230,7 @@ public partial class SettingsWindow : Window
     {
         var settings = StationSettings.Current;
         var request = ++_stationRequest;
-        SourceStatus.Text = "Stationen werden geladen …";
+        SourceStatus.Text = L.T("Stationen werden geladen …", "Loading stations …");
 
         var country = BrowsedCountry;
         var stations = await Stations.ListAsync(country, settings.Latitude, settings.Longitude);
@@ -237,7 +240,7 @@ public partial class SettingsWindow : Window
         var abroad = country != "" && country != settings.Country;
         if (abroad) stations = stations?.OrderBy(s => s.Name).ToList();
 
-        var items = new List<Station> { new("", "Keine (nur Wettermodell)", "", 0, 0) };
+        var items = new List<Station> { new("", L.T("Keine (nur Wettermodell)", "None (weather model only)"), "", 0, 0) };
         items.AddRange(stations ?? []);
 
         _loadingStations = true;
@@ -247,12 +250,12 @@ public partial class SettingsWindow : Window
 
         var kind = country switch
         {
-            "AT" => "Stationen von GeoSphere Austria",
-            "DE" => "Stationen des Deutschen Wetterdienstes",
-            "" => "nächstgelegene Flughafen-Stationen",
-            _ => "Flughafen-Stationen (METAR)",
+            "AT" => L.T("Stationen von GeoSphere Austria", "stations of GeoSphere Austria"),
+            "DE" => L.T("Stationen des Deutschen Wetterdienstes", "stations of the German weather service"),
+            "" => L.T("nächstgelegene Flughafen-Stationen", "nearest airport stations"),
+            _ => L.T("Flughafen-Stationen (METAR)", "airport stations (METAR)"),
         };
-        SourceStatus.Text = stations is null ? "Stationsliste nicht erreichbar" : $"{stations.Count} {kind}";
+        SourceStatus.Text = stations is null ? L.T("Stationsliste nicht erreichbar", "Station list not reachable") : $"{stations.Count} {kind}";
     }
 
     private void SelectStation()
@@ -288,7 +291,7 @@ public partial class SettingsWindow : Window
         settings.ShowMoon = MoonBox.IsChecked == true;
         settings.ShowHourly = HourlyBox.IsChecked == true;
         settings.ShowAir = AirBox.IsChecked == true;
-        DaysLabel.Text = $"Vorschau-Tage: {settings.Days}";
+        DaysLabel.Text = L.T($"Vorschau-Tage: {settings.Days}", $"Forecast days: {settings.Days}");
         settings.Save();
     }
 }

@@ -40,7 +40,7 @@ public class StationSettings
     public bool ShowMoon { get; set; } = true;
 
     // Default: Wien, model data only.
-    public string Place { get; set; } = "Wien";
+    public string Place { get; set; } = L.T("Wien", "Vienna");
     public string Country { get; set; } = "AT";
     public double Latitude { get; set; } = 48.21;
     public double Longitude { get; set; } = 16.37;

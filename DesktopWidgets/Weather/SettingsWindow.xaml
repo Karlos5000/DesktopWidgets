@@ -1,6 +1,6 @@
 <Window x:Class="DesktopWidgets.Weather.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets"
         xmlns:clock="clr-namespace:DesktopWidgets.Clocks"
         xmlns:agenda="clr-namespace:DesktopWidgets.Agenda"
         xmlns:todos="clr-namespace:DesktopWidgets.Todos"
@@ -8,10 +8,10 @@
         xmlns:music="clr-namespace:DesktopWidgets.Music"
         xmlns:launcher="clr-namespace:DesktopWidgets.Launcher"
         xmlns:monitoring="clr-namespace:DesktopWidgets.Monitoring"
-        Title="Einstellungen" Width="680" SizeToContent="Height"
+        Title="{l:Tr 'Einstellungen', 'Settings'}" Width="680" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
     <TabControl x:Name="Tabs" Margin="8">
-    <TabItem Header="Wetter">
+    <TabItem Header="{l:Tr 'Wetter', 'Weather'}">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -21,16 +21,16 @@
 
         <StackPanel>
             <TextBlock x:Name="PlaceLabel" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,10"/>
-            <TextBlock Text="Land" Margin="0,0,0,4"/>
+            <TextBlock Text="{l:Tr 'Land', 'Country'}" Margin="0,0,0,4"/>
             <ComboBox x:Name="CountryBox" DisplayMemberPath="Value" SelectedValuePath="Key"/>
-            <TextBlock Text="Stadt, Bezirk oder PLZ" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:Tr 'Stadt, Bezirk oder PLZ', 'City, district or postcode'}" Margin="0,12,0,4"/>
             <DockPanel>
-                <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="Suchen" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="{l:Tr 'Suchen', 'Search'}" Padding="10,2" Margin="6,0,0,0"/>
                 <TextBox x:Name="SearchBox" Padding="2"/>
             </DockPanel>
             <ListBox x:Name="ResultsBox" Height="130" Margin="0,6,0,0"/>
             <TextBlock x:Name="SearchStatus" Foreground="Gray" Margin="0,2,0,0"/>
-            <TextBlock Text="Wetterstation (Messwerte)" Margin="0,10,0,4"/>
+            <TextBlock Text="{l:Tr 'Wetterstation (Messwerte)', 'Weather station (measurements)'}" Margin="0,10,0,4"/>
             <ComboBox x:Name="SourceBox" MaxDropDownHeight="320">
                 <ComboBox.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -46,56 +46,56 @@
             <Slider x:Name="DaysSlider" Minimum="1" TickFrequency="1" IsSnapToTickEnabled="True"
                     TickPlacement="BottomRight"/>
 
-            <TextBlock Text="Ausrichtung" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,12,0,4"/>
             <ComboBox x:Name="LayoutBox"/>
             <TextBlock Text="Look" Margin="0,12,0,4"/>
             <ComboBox x:Name="LookBox"/>
             <TextBlock Text="Icons" Margin="0,12,0,4"/>
             <ComboBox x:Name="IconsBox"/>
 
-            <TextBlock Text="Anzeigen" Margin="0,14,0,4"/>
-            <CheckBox x:Name="WarningBox" Content="Wetterwarnungen (Österreich, Deutschland)" Margin="0,2"/>
-            <CheckBox x:Name="StationBox" Content="Stationswerte" Margin="0,2"/>
-            <CheckBox x:Name="SunBox" Content="Sonne &amp; UV" Margin="0,2"/>
-            <CheckBox x:Name="MoonBox" Content="Mondphase" Margin="0,2"/>
-            <CheckBox x:Name="HourlyBox" Content="Stundenverlauf" Margin="0,2"/>
-            <CheckBox x:Name="AirBox" Content="Luft &amp; Pollen" Margin="0,2"/>
+            <TextBlock Text="{l:Tr 'Anzeigen', 'Show'}" Margin="0,14,0,4"/>
+            <CheckBox x:Name="WarningBox" Content="{l:Tr 'Wetterwarnungen (Österreich, Deutschland)', 'Weather warnings (Austria, Germany)'}" Margin="0,2"/>
+            <CheckBox x:Name="StationBox" Content="{l:Tr 'Stationswerte', 'Station values'}" Margin="0,2"/>
+            <CheckBox x:Name="SunBox" Content="{l:Tr 'Sonne &amp; UV', 'Sun &amp; UV'}" Margin="0,2"/>
+            <CheckBox x:Name="MoonBox" Content="{l:Tr 'Mondphase', 'Moon phase'}" Margin="0,2"/>
+            <CheckBox x:Name="HourlyBox" Content="{l:Tr 'Stundenverlauf', 'Hourly forecast'}" Margin="0,2"/>
+            <CheckBox x:Name="AirBox" Content="{l:Tr 'Luft &amp; Pollen', 'Air &amp; pollen'}" Margin="0,2"/>
         </StackPanel>
     </Grid>
     </TabItem>
-    <TabItem Header="Uhr">
+    <TabItem Header="{l:Tr 'Uhr', 'Clock'}">
         <clock:ClockSettingsPanel/>
     </TabItem>
-    <TabItem Header="Kalender">
+    <TabItem Header="{l:Tr 'Kalender', 'Calendar'}">
         <agenda:CalendarSettingsPanel/>
     </TabItem>
-    <TabItem Header="Aufgaben">
+    <TabItem Header="{l:Tr 'Aufgaben', 'Tasks'}">
         <todos:TodoSettingsPanel/>
     </TabItem>
-    <TabItem Header="Notizen">
+    <TabItem Header="{l:Tr 'Notizen', 'Notes'}">
         <notes:NoteSettingsPanel/>
     </TabItem>
-    <TabItem Header="Musik">
+    <TabItem Header="{l:Tr 'Musik', 'Music'}">
         <music:MusicSettingsPanel/>
     </TabItem>
-    <TabItem Header="Starter">
+    <TabItem Header="{l:Tr 'Starter', 'Launcher'}">
         <launcher:LauncherSettingsPanel/>
     </TabItem>
     <TabItem Header="System">
         <monitoring:MonitorSettingsPanel/>
     </TabItem>
-    <TabItem Header="Konten">
+    <TabItem Header="{l:Tr 'Konten', 'Accounts'}">
         <agenda:AccountsPanel/>
     </TabItem>
-    <TabItem Header="Allgemein">
+    <TabItem Header="{l:Tr 'Allgemein', 'General'}">
         <StackPanel Margin="14">
-            <TextBlock Text="Fenster (alle Widgets)" Foreground="Gray" Margin="0,0,0,12"/>
+            <TextBlock Text="{l:Tr 'Fenster (alle Widgets)', 'Window (all widgets)'}" Foreground="Gray" Margin="0,0,0,12"/>
             <TextBlock x:Name="BlurLabel" Margin="0,0,0,4"/>
             <Slider x:Name="BlurSlider" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="TintLabel" Margin="0,12,0,4"/>
             <Slider x:Name="TintSlider" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
 
-            <TextBlock Text="Größe" Foreground="Gray" Margin="0,24,0,8"/>
+            <TextBlock Text="{l:Tr 'Größe', 'Size'}" Foreground="Gray" Margin="0,24,0,8"/>
             <TextBlock x:Name="ClockSizeLabel" Margin="0,0,0,4"/>
             <Slider x:Name="ClockSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="WeatherSizeLabel" Margin="0,12,0,4"/>
@@ -114,9 +114,11 @@
             <Slider x:Name="MonitorSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
 
             <TextBlock Text="App" Foreground="Gray" Margin="0,24,0,8"/>
-            <CheckBox x:Name="AutostartBox" Content="Mit Windows starten"/>
+            <TextBlock Text="Sprache / Language" Margin="0,0,0,4"/>
+            <ComboBox x:Name="LanguageBox" Width="200" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+            <CheckBox x:Name="AutostartBox" Content="{l:Tr 'Mit Windows starten', 'Start with Windows'}"/>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                <Button x:Name="UpdateButton" Content="Nach Updates suchen" Padding="10,2"/>
+                <Button x:Name="UpdateButton" Content="{l:Tr 'Nach Updates suchen', 'Check for updates'}" Padding="10,2"/>
                 <TextBlock x:Name="VersionLabel" VerticalAlignment="Center" Margin="12,0,0,0"/>
             </StackPanel>
         </StackPanel>

@@ -148,14 +148,14 @@ public static class TodoService
             }
             catch (UnauthorizedAccessException)
             {
-                failed.Add($"{service} (neu anmelden)");
+                failed.Add(L.T($"{service} (neu anmelden)", $"{service} (sign in again)"));
             }
             catch (HttpRequestException e) when (e.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             {
                 // Google says so if the Tasks API is off; otherwise the sign-in is older than the tasks.
                 failed.Add(e.Message.Contains("has not been used") || e.Message.Contains("disabled")
-                    ? $"{service} (Tasks-API aktivieren)"
-                    : $"{service} (für Aufgaben neu anmelden)");
+                    ? L.T($"{service} (Tasks-API aktivieren)", $"{service} (enable the Tasks API)")
+                    : L.T($"{service} (für Aufgaben neu anmelden)", $"{service} (sign in again for tasks)"));
             }
             catch (Exception)
             {
@@ -167,7 +167,7 @@ public static class TodoService
         else
         {
             connected++;
-            if (_refused == NextcloudAccount.Current) failed.Add("Nextcloud (App-Passwort prüfen)");
+            if (_refused == NextcloudAccount.Current) failed.Add(L.T("Nextcloud (App-Passwort prüfen)", "Nextcloud (check the app password)"));
             else
             {
                 try
@@ -178,7 +178,7 @@ public static class TodoService
                 {
                     // Nextcloud slows down a PC that keeps trying a wrong password.
                     _refused = NextcloudAccount.Current;
-                    failed.Add("Nextcloud (App-Passwort prüfen)");
+                    failed.Add(L.T("Nextcloud (App-Passwort prüfen)", "Nextcloud (check the app password)"));
                 }
                 catch (Exception)
                 {
@@ -187,8 +187,8 @@ public static class TodoService
             }
         }
         Status = connected == 0 ? ""
-            : failed.Count > 0 ? $"Nicht geladen: {string.Join(", ", failed)}"
-            : $"Stand {DateTime.Now:HH:mm}";
+            : failed.Count > 0 ? L.T($"Nicht geladen: {string.Join(", ", failed)}", $"Not loaded: {string.Join(", ", failed)}")
+            : L.T($"Stand {DateTime.Now:HH:mm}", $"Updated {DateTime.Now:HH:mm}");
         Merge();
         Remind();
     }
@@ -228,7 +228,7 @@ public static class TodoService
         var due = today.Where(t => !done.Contains(t.Key)).ToList();
         if (due.Count == 0) return;
         MarkReminded(due.Select(t => t.Key).ToArray());
-        Alerts.Ring("Heute fällig:\n" + string.Join("\n", due.Select(t => $"• {t.Title}")),
+        Alerts.Ring(L.T("Heute fällig:\n", "Due today:\n") + string.Join("\n", due.Select(t => $"• {t.Title}")),
             "Windows Notify Calendar.wav", loop: false);
     }
 }

@@ -9,9 +9,9 @@ public static class Dates
     private static readonly string[] Orthodox = ["RU", "BY", "RS", "ME", "MK", "GE", "ET", "EG", "KZ"];
 
     private static (int Month, int Day, string Name) ChristmasIn(string country) =>
-        Eve.Contains(country) ? (12, 24, "Heiligabend")
-        : Orthodox.Contains(country) ? (1, 7, "Weihnachten")
-        : (12, 25, "Weihnachten");
+        Eve.Contains(country) ? (12, 24, L.T("Heiligabend", "Christmas Eve"))
+        : Orthodox.Contains(country) ? (1, 7, L.T("Weihnachten", "Christmas"))
+        : (12, 25, L.T("Weihnachten", "Christmas"));
 
     // Time left in the given zone; null on the day itself.
     public static (string Name, TimeSpan? Left) Christmas(string country, TimeZoneInfo zone, DateTime utc)
@@ -28,8 +28,8 @@ public static class Dates
     {
         var local = TimeZoneInfo.ConvertTimeFromUtc(utc, zone);
         return local is { Month: 1, Day: 1 }
-            ? ("Neujahr", null)
-            : ("Silvester", Until(new DateTime(local.Year + 1, 1, 1), zone, utc));
+            ? (L.T("Neujahr", "New Year"), null)
+            : (L.T("Silvester", "New Year's Eve"), Until(new DateTime(local.Year + 1, 1, 1), zone, utc));
     }
 
     // Through UTC, so a daylight saving switch in between is counted correctly.
@@ -42,19 +42,19 @@ public static class Dates
         var easter = Easter(year);
         return new (DateTime, string)[]
         {
-            (new(year, 1, 1), "Neujahr"),
-            (new(year, 1, 6), "Heilige Drei Könige"),
-            (easter.AddDays(1), "Ostermontag"),
-            (new(year, 5, 1), "Staatsfeiertag"),
-            (easter.AddDays(39), "Christi Himmelfahrt"),
-            (easter.AddDays(50), "Pfingstmontag"),
-            (easter.AddDays(60), "Fronleichnam"),
-            (new(year, 8, 15), "Mariä Himmelfahrt"),
-            (new(year, 10, 26), "Nationalfeiertag"),
-            (new(year, 11, 1), "Allerheiligen"),
-            (new(year, 12, 8), "Mariä Empfängnis"),
-            (new(year, 12, 25), "Christtag"),
-            (new(year, 12, 26), "Stefanitag"),
+            (new(year, 1, 1), L.T("Neujahr", "New Year")),
+            (new(year, 1, 6), L.T("Heilige Drei Könige", "Epiphany")),
+            (easter.AddDays(1), L.T("Ostermontag", "Easter Monday")),
+            (new(year, 5, 1), L.T("Staatsfeiertag", "Labour Day")),
+            (easter.AddDays(39), L.T("Christi Himmelfahrt", "Ascension Day")),
+            (easter.AddDays(50), L.T("Pfingstmontag", "Whit Monday")),
+            (easter.AddDays(60), L.T("Fronleichnam", "Corpus Christi")),
+            (new(year, 8, 15), L.T("Mariä Himmelfahrt", "Assumption Day")),
+            (new(year, 10, 26), L.T("Nationalfeiertag", "National Day")),
+            (new(year, 11, 1), L.T("Allerheiligen", "All Saints' Day")),
+            (new(year, 12, 8), L.T("Mariä Empfängnis", "Immaculate Conception")),
+            (new(year, 12, 25), L.T("Christtag", "Christmas Day")),
+            (new(year, 12, 26), L.T("Stefanitag", "St Stephen's Day")),
         };
     }
 

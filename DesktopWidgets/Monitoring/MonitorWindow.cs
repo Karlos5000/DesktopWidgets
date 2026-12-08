@@ -27,7 +27,7 @@ public class MonitorWindow : WidgetWindow
     {
         Title = "System";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.MonitorTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -225,12 +225,12 @@ public class MonitorWindow : WidgetWindow
     {
         if (_driveList is null) return;
         _driveList.Children.Clear();
-        if (_drives.Count == 0) _driveList.Children.Add(_cards.Text("Laufwerke …", 12, muted: true));
+        if (_drives.Count == 0) _driveList.Children.Add(_cards.Text(L.T("Laufwerke …", "Drives …"), 12, muted: true));
         foreach (var (name, used, total) in _drives)
         {
             // The narrow horizontal tile has no room for the total.
             var wide = MonitorSettings.Current.Layout == Layout.Horizontal;
-            Line(_driveList, name, wide ? $"{Size(total - used)} frei" : $"{Size(total - used)} frei von {Size(total)}");
+            Line(_driveList, name, wide ? L.T($"{Size(total - used)} frei", $"{Size(total - used)} free") : L.T($"{Size(total - used)} frei von {Size(total)}", $"{Size(total - used)} free of {Size(total)}"));
             // Nearly full drives stand out.
             var meter = new Meter(false, used > total * 0.9 ? Brushes.OrangeRed : _cards.Theme.Text);
             meter.Show([100.0 * used / total]);

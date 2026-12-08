@@ -10,19 +10,19 @@ public static class WeatherIcons
     // WMO weather codes as used by Open-Meteo.
     public static string Describe(int code) => code switch
     {
-        0 => "Klar",
-        1 => "Meist klar",
-        2 => "Teils bewölkt",
-        3 => "Bedeckt",
-        45 or 48 => "Nebel",
-        51 or 53 or 55 => "Nieselregen",
-        56 or 57 or 66 or 67 => "Gefrierender Regen",
-        61 or 63 or 65 => "Regen",
-        71 or 73 or 75 or 77 => "Schnee",
-        80 or 81 or 82 => "Regenschauer",
-        85 or 86 => "Schneeschauer",
-        95 or 96 or 99 => "Gewitter",
-        _ => "Unbekannt",
+        0 => L.T("Klar", "Clear"),
+        1 => L.T("Meist klar", "Mostly clear"),
+        2 => L.T("Teils bewölkt", "Partly cloudy"),
+        3 => L.T("Bedeckt", "Overcast"),
+        45 or 48 => L.T("Nebel", "Fog"),
+        51 or 53 or 55 => L.T("Nieselregen", "Drizzle"),
+        56 or 57 or 66 or 67 => L.T("Gefrierender Regen", "Freezing rain"),
+        61 or 63 or 65 => L.T("Regen", "Rain"),
+        71 or 73 or 75 or 77 => L.T("Schnee", "Snow"),
+        80 or 81 or 82 => L.T("Regenschauer", "Rain showers"),
+        85 or 86 => L.T("Schneeschauer", "Snow showers"),
+        95 or 96 or 99 => L.T("Gewitter", "Thunderstorm"),
+        _ => L.T("Unbekannt", "Unknown"),
     };
 
     // lineBrush is used for the single-colour style; onLight darkens the colours for light backgrounds.

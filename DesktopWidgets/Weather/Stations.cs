@@ -30,7 +30,7 @@ public static class Stations
     private const string BrightSky = "https://api.brightsky.dev/";
 
     public static Task<List<Place>?> SearchAsync(string name, string country) => WeatherApi.GetAsync(
-        "https://geocoding-api.open-meteo.com/v1/search?count=30&language=de&name=" + Uri.EscapeDataString(name)
+        "https://geocoding-api.open-meteo.com/v1/search?count=30&language=" + L.T("de", "en") + "&name=" + Uri.EscapeDataString(name)
         + (country == "" ? "" : "&countryCode=" + country),
         root => !root.TryGetProperty("results", out var results)
             ? []

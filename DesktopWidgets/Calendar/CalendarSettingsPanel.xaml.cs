@@ -15,15 +15,15 @@ public partial class CalendarSettingsPanel : UserControl
         var settings = CalendarSettings.Current;
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
-        DaysBox.ItemsSource = Days.Select(d => $"{d} Tage").ToList();
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        DaysBox.ItemsSource = Days.Select(d => L.T($"{d} Tage", $"{d} days")).ToList();
         ReminderBox.ItemsSource = Reminders.Select(m => m switch
         {
-            0 => "Aus",
-            60 => "1 Stunde",
-            1440 => "1 Tag",
-            _ => $"{m} Minuten",
+            0 => L.T("Aus", "Off"),
+            60 => L.T("1 Stunde", "1 hour"),
+            1440 => L.T("1 Tag", "1 day"),
+            _ => L.T($"{m} Minuten", $"{m} minutes"),
         }).ToList();
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
@@ -33,7 +33,7 @@ public partial class CalendarSettingsPanel : UserControl
         DaysBox.SelectedIndex = Math.Max(0, Array.IndexOf(Days, settings.Days));
         ReminderBox.SelectedIndex = Math.Max(0, Array.IndexOf(Reminders, settings.ReminderMinutes));
         HeightSlider.Value = settings.Height;
-        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
+        HeightLabel.Text = L.T($"Höhe (vertikal): {settings.Height}", $"Height (vertical): {settings.Height}");
         ShowLists();
 
         // Attached after the initial values, so opening the window saves nothing.
@@ -47,7 +47,7 @@ public partial class CalendarSettingsPanel : UserControl
         HeightSlider.ValueChanged += (_, _) =>
         {
             CalendarSettings.Current.Height = (int)HeightSlider.Value;
-            HeightLabel.Text = $"Höhe (vertikal): {CalendarSettings.Current.Height}";
+            HeightLabel.Text = L.T($"Höhe (vertikal): {CalendarSettings.Current.Height}", $"Height (vertical): {CalendarSettings.Current.Height}");
             CalendarSettings.Current.Save();
         };
 
@@ -69,7 +69,7 @@ public partial class CalendarSettingsPanel : UserControl
         if (name == "" || !DateTime.TryParseExact(withYear ? text : text + ".2000", "d.M.yyyy",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
         {
-            BirthdayStatus.Text = "Bitte Name und Datum wie 12.03. eingeben.";
+            BirthdayStatus.Text = L.T("Bitte Name und Datum wie 12.03. eingeben.", "Please enter a name and a date like 12.03. (day.month)");
             return;
         }
         CalendarSettings.Current.Birthdays.Add(new Birthday

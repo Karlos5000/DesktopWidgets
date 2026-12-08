@@ -14,21 +14,21 @@ public partial class TodoSettingsPanel : UserControl
         var settings = TodoSettings.Current;
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
-        ReminderBox.ItemsSource = Times.Select(t => t == "" ? "Aus" : $"um {t}").ToList();
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        ReminderBox.ItemsSource = Times.Select(t => t == "" ? L.T("Aus", "Off") : L.T($"um {t}", $"at {t}")).ToList();
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         ReminderBox.SelectedIndex = Math.Max(0, Array.IndexOf(Times, settings.ReminderTime));
 
         HeightSlider.Value = settings.Height;
-        HeightLabel.Text = $"Höhe: {settings.Height}";
+        HeightLabel.Text = L.T($"Höhe: {settings.Height}", $"Height: {settings.Height}");
 
         // Attached after the initial values, so opening the window saves nothing.
         HeightSlider.ValueChanged += (_, _) =>
         {
             TodoSettings.Current.Height = (int)HeightSlider.Value;
-            HeightLabel.Text = $"Höhe: {TodoSettings.Current.Height}";
+            HeightLabel.Text = L.T($"Höhe: {TodoSettings.Current.Height}", $"Height: {TodoSettings.Current.Height}");
             TodoSettings.Current.Save();
         };
         LayoutBox.SelectionChanged += (_, _) => Apply();
@@ -69,7 +69,7 @@ public partial class TodoSettingsPanel : UserControl
         var lists = TodoSettings.Current.Lists;
         if (ListsBox.SelectedItem is not LocalList list || lists.Count == 1) return;
         var open = list.Tasks.Count(t => !t.Done);
-        if (open > 0 && MessageBox.Show($"Liste \"{list.Name}\" mit {open} offenen Aufgaben löschen?", "Liste löschen",
+        if (open > 0 && MessageBox.Show(L.T($"Liste \"{list.Name}\" mit {open} offenen Aufgaben löschen?", $"Delete list \"{list.Name}\" with {open} open tasks?"), L.T("Liste löschen", "Delete list"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         lists.Remove(list);

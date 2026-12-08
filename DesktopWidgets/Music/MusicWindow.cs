@@ -28,7 +28,7 @@ public class MusicWindow : WidgetWindow
     {
         Title = "Music";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.MusicTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -57,8 +57,8 @@ public class MusicWindow : WidgetWindow
         _cards = new Cards(s.Look);
         var wide = s.Layout == Layout.Horizontal;
 
-        var heading = _cards.Text("Musik", 15);
-        var add = Flat("+ Sender", () => SettingsWindow.Open(SettingsWindow.MusicTab));
+        var heading = _cards.Text(L.T("Musik", "Music"), 15);
+        var add = Flat(L.T("+ Sender", "+ Station"), () => SettingsWindow.Open(SettingsWindow.MusicTab));
         add.FontSize = 11;
         add.Padding = new Thickness(0);
         add.BorderBrush = _cards.Theme.Muted;
@@ -126,9 +126,9 @@ public class MusicWindow : WidgetWindow
         _title = Line(13);
         _artist = Line(11);
         _artist.Foreground = _cards.Theme.Muted;
-        _previous = Glyph("", "Zurück", () => _ = _other.PreviousAsync());
-        _toggle = Glyph("", "Abspielen / Pause", () => _ = _other.ToggleAsync());
-        _next = Glyph("", "Weiter", () => _ = _other.NextAsync());
+        _previous = Glyph("", L.T("Zurück", "Previous"), () => _ = _other.PreviousAsync());
+        _toggle = Glyph("", L.T("Abspielen / Pause", "Play / pause"), () => _ = _other.ToggleAsync());
+        _next = Glyph("", L.T("Weiter", "Next"), () => _ = _other.NextAsync());
         var buttons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -148,7 +148,7 @@ public class MusicWindow : WidgetWindow
     private (StackPanel Now, ScrollViewer Stations) Radio(MusicSettings s)
     {
         var now = new DockPanel();
-        _stop = Glyph("", "Radio aus", _radio.Stop);
+        _stop = Glyph("", L.T("Radio aus", "Radio off"), _radio.Stop);
         DockPanel.SetDock(_stop, Dock.Right);
         now.Children.Add(_stop);
         _radioText = Line(12);
@@ -158,8 +158,8 @@ public class MusicWindow : WidgetWindow
         _song = Line(11);
         _song.Foreground = _cards.Theme.Muted;
 
-        var volume = new Slider { Minimum = 0, Maximum = 100, Value = s.Volume, ToolTip = "Lautstärke Radio", IsMoveToPointEnabled = true, Margin = new Thickness(0, 2, 0, 4) };
-        AutomationProperties.SetName(volume, "Lautstärke");
+        var volume = new Slider { Minimum = 0, Maximum = 100, Value = s.Volume, ToolTip = L.T("Lautstärke Radio", "Radio volume"), IsMoveToPointEnabled = true, Margin = new Thickness(0, 2, 0, 4) };
+        AutomationProperties.SetName(volume, L.T("Lautstärke", "Volume"));
         volume.ValueChanged += (_, _) =>
         {
             s.Volume = (int)volume.Value;
@@ -179,9 +179,9 @@ public class MusicWindow : WidgetWindow
     private void ShowOther()
     {
         var nothing = _other.App == "";
-        _title.Text = nothing ? "Kein anderer Player aktiv" : _other.Title == "" ? _other.App : _other.Title;
+        _title.Text = nothing ? L.T("Kein anderer Player aktiv", "No other player active") : _other.Title == "" ? _other.App : _other.Title;
         _title.ToolTip = nothing ? null : _title.Text;
-        _artist.Text = nothing ? "Spotify, Browser …" : string.Join(" · ", new[] { _other.Artist, _other.App }.Where(t => t != ""));
+        _artist.Text = nothing ? L.T("Spotify, Browser …", "Spotify, browser …") : string.Join(" · ", new[] { _other.Artist, _other.App }.Where(t => t != ""));
         _toggle.Content = _other.Playing ? "" : "";
         Enable(_previous, _other.CanPrevious);
         Enable(_toggle, _other.CanToggle);
@@ -193,10 +193,10 @@ public class MusicWindow : WidgetWindow
         var station = _radio.Station;
         _radioText.Text = _radio.State switch
         {
-            RadioState.Connecting => $"Verbindet … {station!.Name}",
+            RadioState.Connecting => L.T($"Verbindet … {station!.Name}", $"Connecting … {station!.Name}"),
             RadioState.Playing => $"▶ {station!.Name}",
-            RadioState.Failed => $"Nicht erreichbar: {station!.Name}",
-            _ => "Radio aus",
+            RadioState.Failed => L.T($"Nicht erreichbar: {station!.Name}", $"Not reachable: {station!.Name}"),
+            _ => L.T("Radio aus", "Radio off"),
         };
         _radioText.ToolTip = station?.Name;
         var on = _radio.State is RadioState.Connecting or RadioState.Playing;
@@ -223,7 +223,7 @@ public class MusicWindow : WidgetWindow
             _stations.Children.Add(row);
         }
         if (_stations.Children.Count == 0)
-            _stations.Children.Add(_cards.Text("Noch keine Sender.\n\"+ Sender\" zum Suchen.", 12, muted: true));
+            _stations.Children.Add(_cards.Text(L.T("Noch keine Sender.\n\"+ Sender\" zum Suchen.", "No stations yet.\n\"+ Station\" to search."), 12, muted: true));
     }
 
     private void ShowSong()
@@ -231,7 +231,7 @@ public class MusicWindow : WidgetWindow
         var song = _radio.State is RadioState.Connecting or RadioState.Playing ? _radio.Title : "";
         // The line stays even when empty, so nothing jumps.
         _song.Text = song != "" ? song
-            : _radio.State == RadioState.Playing && RadioDirectory.IsHls(_radio.Station!.Url) ? "Kein Titel (HLS-Sender)"
+            : _radio.State == RadioState.Playing && RadioDirectory.IsHls(_radio.Station!.Url) ? L.T("Kein Titel (HLS-Sender)", "No title (HLS station)")
             : " ";
         _song.ToolTip = song == "" ? null : song;
     }

@@ -1,6 +1,6 @@
 <UserControl x:Class="DesktopWidgets.Launcher.LauncherSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -9,47 +9,47 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Gruppen" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="{l:Tr 'Gruppen', 'Groups'}" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <ListBox x:Name="GroupsBox" Height="100"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <Button x:Name="NewGroupButton" Content="Neu" Padding="8,2"/>
-                <Button x:Name="RenameGroupButton" Content="Umbenennen" Padding="8,2" Margin="6,0,0,0"/>
-                <Button x:Name="GroupUpButton" Content="Hoch" Padding="8,2" Margin="6,0,0,0"/>
-                <Button x:Name="RemoveGroupButton" Content="Löschen" Padding="8,2" Margin="6,0,0,0"/>
+                <Button x:Name="NewGroupButton" Content="{l:Tr 'Neu', 'New'}" Padding="8,2"/>
+                <Button x:Name="RenameGroupButton" Content="{l:Tr 'Umbenennen', 'Rename'}" Padding="8,2" Margin="6,0,0,0"/>
+                <Button x:Name="GroupUpButton" Content="{l:Tr 'Hoch', 'Up'}" Padding="8,2" Margin="6,0,0,0"/>
+                <Button x:Name="RemoveGroupButton" Content="{l:Tr 'Löschen', 'Delete'}" Padding="8,2" Margin="6,0,0,0"/>
             </StackPanel>
 
-            <TextBlock Text="Einträge der Gruppe" FontWeight="SemiBold" Margin="0,16,0,6"/>
+            <TextBlock Text="{l:Tr 'Einträge der Gruppe', 'Entries of the group'}" FontWeight="SemiBold" Margin="0,16,0,6"/>
             <ListBox x:Name="ItemsBox" Height="190"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <Button x:Name="RenameButton" Content="Umbenennen" Padding="8,2"/>
-                <Button x:Name="UpButton" Content="Hoch" Padding="8,2" Margin="6,0,0,0"/>
-                <Button x:Name="RemoveButton" Content="Entfernen" Padding="8,2" Margin="6,0,0,0"/>
+                <Button x:Name="RenameButton" Content="{l:Tr 'Umbenennen', 'Rename'}" Padding="8,2"/>
+                <Button x:Name="UpButton" Content="{l:Tr 'Hoch', 'Up'}" Padding="8,2" Margin="6,0,0,0"/>
+                <Button x:Name="RemoveButton" Content="{l:Tr 'Entfernen', 'Remove'}" Padding="8,2" Margin="6,0,0,0"/>
             </StackPanel>
 
-            <TextBlock Text="Ausrichtung" Margin="0,16,0,4"/>
+            <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,16,0,4"/>
             <ComboBox x:Name="LayoutBox"/>
             <TextBlock Text="Look" Margin="0,10,0,4"/>
             <ComboBox x:Name="LookBox"/>
         </StackPanel>
 
         <StackPanel Grid.Column="2">
-            <TextBlock Text="Installiertes Programm hinzufügen" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="{l:Tr 'Installiertes Programm hinzufügen', 'Add an installed program'}" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <TextBox x:Name="AppSearchBox"/>
             <ListBox x:Name="AppsBox" Height="130" Margin="0,6,0,0" DisplayMemberPath="Key"/>
-            <Button x:Name="AddAppButton" Content="Hinzufügen" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+            <Button x:Name="AddAppButton" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
 
             <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                <Button x:Name="AddFileButton" Content="Datei …" Padding="10,2"/>
-                <Button x:Name="AddFolderButton" Content="Ordner …" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="AddFileButton" Content="{l:Tr 'Datei …', 'File …'}" Padding="10,2"/>
+                <Button x:Name="AddFolderButton" Content="{l:Tr 'Ordner …', 'Folder …'}" Padding="10,2" Margin="6,0,0,0"/>
             </StackPanel>
 
-            <TextBlock Text="Webseite (Adresse)" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:Tr 'Webseite (Adresse)', 'Web page (address)'}" Margin="0,12,0,4"/>
             <DockPanel>
-                <Button x:Name="AddWebButton" DockPanel.Dock="Right" Content="Hinzufügen" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="AddWebButton" DockPanel.Dock="Right" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2" Margin="6,0,0,0"/>
                 <TextBox x:Name="WebBox"/>
             </DockPanel>
             <TextBlock x:Name="Status" Foreground="Gray" TextWrapping="Wrap" Margin="0,6,0,0"
-                       Text="Dateien und Ordner kann man auch direkt ins Widget ziehen."/>
+                       Text="{l:Tr 'Dateien und Ordner kann man auch direkt ins Widget ziehen.', 'You can also drag files and folders onto the widget.'}"/>
 
             <TextBlock x:Name="ColumnsLabel" Margin="0,16,0,4"/>
             <Slider x:Name="ColumnsSlider" Minimum="3" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"/>

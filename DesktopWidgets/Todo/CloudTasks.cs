@@ -41,7 +41,7 @@ public sealed partial class CloudCalendar : ITaskAccount
         foreach (var list in lists)
         {
             var id = (string)list["id"]!;
-            var name = (string?)list[Google ? "title" : "displayName"] ?? "Aufgaben";
+            var name = (string?)list[Google ? "title" : "displayName"] ?? L.T("Aufgaben", "Tasks");
             var items = (await OpenTasksAsync(id))
                 .Where(t => (string?)t["status"] != "completed")
                 .Select(t => new TodoItem(source, id, (string)t["id"]!, Title(t), Due(t)))
@@ -87,7 +87,7 @@ public sealed partial class CloudCalendar : ITaskAccount
     private string ListUrl(string listId) => $"{endpoints.Tasks}/lists/{Uri.EscapeDataString(listId)}/tasks";
 
     private static string Title(JsonNode task) =>
-        (string?)task["title"] is { } title && !string.IsNullOrWhiteSpace(title) ? title.Trim() : "(ohne Titel)";
+        (string?)task["title"] is { } title && !string.IsNullOrWhiteSpace(title) ? title.Trim() : L.T("(ohne Titel)", "(no title)");
 
     private DateTime? Due(JsonNode task)
     {

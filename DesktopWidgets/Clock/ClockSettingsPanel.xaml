@@ -1,6 +1,6 @@
 <UserControl x:Class="DesktopWidgets.Clocks.ClockSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -9,57 +9,57 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Weltzeit: Stadt oder Land hinzufügen" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="{l:Tr 'Weltzeit: Stadt oder Land hinzufügen', 'World time: add a city or country'}" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <DockPanel>
-                <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="Suchen" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="{l:Tr 'Suchen', 'Search'}" Padding="10,2" Margin="6,0,0,0"/>
                 <TextBox x:Name="SearchBox" Padding="2"/>
             </DockPanel>
             <ListBox x:Name="ResultsBox" Height="110" Margin="0,6,0,0"/>
             <TextBlock x:Name="SearchStatus" Foreground="Gray" Margin="0,2,0,0"/>
-            <TextBlock Text="Angezeigte Orte" Margin="0,10,0,4"/>
+            <TextBlock Text="{l:Tr 'Angezeigte Orte', 'Places shown'}" Margin="0,10,0,4"/>
             <ListBox x:Name="ZonesBox" Height="110" DisplayMemberPath="Name"/>
-            <Button x:Name="RemoveZoneButton" Content="Entfernen" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+            <Button x:Name="RemoveZoneButton" Content="{l:Tr 'Entfernen', 'Remove'}" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
 
-            <TextBlock Text="Wecker" FontWeight="SemiBold" Margin="0,16,0,6"/>
+            <TextBlock Text="{l:Tr 'Wecker', 'Alarms'}" FontWeight="SemiBold" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">
                 <TextBox x:Name="AlarmTimeBox" Width="60" Text="07:00" Padding="2"/>
-                <CheckBox x:Name="DailyBox" Content="täglich" IsChecked="True" Margin="10,0" VerticalAlignment="Center"/>
-                <Button x:Name="AddAlarmButton" Content="Hinzufügen" Padding="10,2"/>
+                <CheckBox x:Name="DailyBox" Content="{l:Tr 'täglich', 'daily'}" IsChecked="True" Margin="10,0" VerticalAlignment="Center"/>
+                <Button x:Name="AddAlarmButton" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2"/>
             </StackPanel>
-            <TextBlock Text="Weckton" Margin="0,6,0,4"/>
+            <TextBlock Text="{l:Tr 'Weckton', 'Alarm sound'}" Margin="0,6,0,4"/>
             <ComboBox x:Name="AlarmSoundBox"/>
             <TextBlock x:Name="AlarmVolumeLabel" Margin="0,6,0,2"/>
             <Slider x:Name="AlarmVolumeSlider" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <ListBox x:Name="AlarmsBox" Height="100" Margin="0,6,0,0"/>
             <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <Button x:Name="ToggleAlarmButton" Content="Ein/Aus" Padding="10,2"/>
-                <Button x:Name="RemoveAlarmButton" Content="Entfernen" Padding="10,2" Margin="6,0,0,0"/>
-                <Button x:Name="AlarmSoundButton" Content="Ton übernehmen" Padding="10,2" Margin="6,0,0,0"
-                        ToolTip="Gibt dem markierten Wecker den oben gewählten Weckton"/>
+                <Button x:Name="ToggleAlarmButton" Content="{l:Tr 'Ein/Aus', 'On/off'}" Padding="10,2"/>
+                <Button x:Name="RemoveAlarmButton" Content="{l:Tr 'Entfernen', 'Remove'}" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="AlarmSoundButton" Content="{l:Tr 'Ton übernehmen', 'Use this sound'}" Padding="10,2" Margin="6,0,0,0"
+                        ToolTip="{l:Tr 'Gibt dem markierten Wecker den oben gewählten Weckton', 'Gives the selected alarm the sound chosen above'}"/>
             </StackPanel>
             <TextBlock x:Name="AlarmStatus" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
-                       Text="Klingelt, solange die Widget-App läuft. Weckt den PC aus dem Standby, wenn Windows Aktivierungszeitgeber erlaubt. Ein heruntergefahrener PC bleibt aus."/>
+                       Text="{l:Tr 'Klingelt, solange die Widget-App läuft. Weckt den PC aus dem Standby, wenn Windows Aktivierungszeitgeber erlaubt. Ein heruntergefahrener PC bleibt aus.', 'Rings while the widget app is running. Wakes the PC from standby if Windows allows wake timers. A PC that is shut down stays off.'}"/>
         </StackPanel>
 
         <StackPanel Grid.Column="2">
-            <TextBlock Text="Ausrichtung" Margin="0,0,0,4"/>
+            <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,0,0,4"/>
             <ComboBox x:Name="LayoutBox"/>
             <TextBlock Text="Look" Margin="0,12,0,4"/>
             <ComboBox x:Name="LookBox"/>
 
-            <TextBlock Text="Anzeigen" Margin="0,14,0,4"/>
-            <CheckBox x:Name="SecondsBox" Content="Sekunden" Margin="0,2"/>
-            <CheckBox x:Name="CalendarBox" Content="Kalenderwoche &amp; Feiertag (Österreich)" Margin="0,2"/>
-            <CheckBox x:Name="StopwatchBox" Content="Stoppuhr" Margin="0,2"/>
+            <TextBlock Text="{l:Tr 'Anzeigen', 'Show'}" Margin="0,14,0,4"/>
+            <CheckBox x:Name="SecondsBox" Content="{l:Tr 'Sekunden', 'Seconds'}" Margin="0,2"/>
+            <CheckBox x:Name="CalendarBox" Content="{l:Tr 'Kalenderwoche &amp; Feiertag (Österreich)', 'Week number &amp; holiday (Austria)'}" Margin="0,2"/>
+            <CheckBox x:Name="StopwatchBox" Content="{l:Tr 'Stoppuhr', 'Stopwatch'}" Margin="0,2"/>
             <CheckBox x:Name="TimerBox" Content="Timer" Margin="0,2"/>
-            <CheckBox x:Name="AlarmsShownBox" Content="Weckerliste" Margin="0,2"/>
+            <CheckBox x:Name="AlarmsShownBox" Content="{l:Tr 'Weckerliste', 'Alarm list'}" Margin="0,2"/>
 
             <TextBlock Text="Countdown" Margin="0,14,0,4"/>
             <ComboBox x:Name="CountdownBox"/>
-            <TextBlock Text="Countdown nach Land" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:Tr 'Countdown nach Land', 'Countdown by country'}" Margin="0,12,0,4"/>
             <ComboBox x:Name="CountryBox" DisplayMemberPath="Value" SelectedValuePath="Key"/>
             <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
-                       Text="Das Land bestimmt das Weihnachtsdatum. Ist ein Ort dieses Landes bei der Weltzeit, zählt der Countdown in dessen Zeitzone."/>
+                       Text="{l:Tr 'Das Land bestimmt das Weihnachtsdatum. Ist ein Ort dieses Landes bei der Weltzeit, zählt der Countdown in dessen Zeitzone.', 'The country decides the date of Christmas. If a place of that country is in the world time list, the countdown uses its time zone.'}"/>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -63,7 +63,7 @@ public sealed partial class Nextcloud(string server, string user, string passwor
                 // A card is changed through Deck, which wants board, column and card.
                 var card = board == "" ? "" : $"{CardPrefix}{board}/{Number(stack, "deck-stack-")}/{Number(Value(todo, "UID"), "deck-card-")}";
                 var complete = card != "" && !card.Contains("//") && !card.EndsWith('/');
-                items.Add(new TodoItem("nextcloud", href, complete ? card : item, title == "" ? "(ohne Titel)" : title,
+                items.Add(new TodoItem("nextcloud", href, complete ? card : item, title == "" ? L.T("(ohne Titel)", "(no title)") : title,
                     Due(Value(todo, "DUE")), deck && !complete, columns.GetValueOrDefault(stack) ?? ""));
             }
             result.Add(new TaskGroup(new TaskList("nextcloud", href, name, readOnly), items));
@@ -96,7 +96,7 @@ public sealed partial class Nextcloud(string server, string user, string passwor
             .Where(f => f.Prop.Element(Dav + "resourcetype")?.Element(Cal + "calendar") is not null)
             .Where(f => f.Prop.Element(Cal + "supported-calendar-component-set") is not { } set
                         || set.Elements(Cal + "comp").Any(c => (string?)c.Attribute("name") == "VTODO"))
-            .Select(f => (f.Href, f.Prop.Element(Dav + "displayname")?.Value is { Length: > 0 } name ? name : "Aufgaben"))
+            .Select(f => (f.Href, f.Prop.Element(Dav + "displayname")?.Value is { Length: > 0 } name ? name : L.T("Aufgaben", "Tasks")))
             .ToList();
     }
 
@@ -105,7 +105,7 @@ public sealed partial class Nextcloud(string server, string user, string passwor
         var found = await QueryAsync("PROPFIND", path, "0",
             new XElement(Dav + "propfind", new XElement(Dav + "prop", new XElement(property))));
         return found.Select(f => f.Prop.Element(property)?.Element(Dav + "href")?.Value).FirstOrDefault(h => h is not null)
-               ?? throw new InvalidOperationException("Das ist keine Nextcloud-Antwort. Adresse prüfen.");
+               ?? throw new InvalidOperationException(L.T("Das ist keine Nextcloud-Antwort. Adresse prüfen.", "That is not a Nextcloud answer. Check the address."));
     }
 
     // The properties the server found, per resource.
@@ -158,7 +158,7 @@ public sealed partial class Nextcloud(string server, string user, string passwor
         using var current = await SendAsync(get);
         var ics = await current.Content.ReadAsStringAsync();
         if (Value(Todo(ics), "RRULE") is not null)
-            throw new InvalidOperationException("Wiederkehrende Aufgabe bitte in Nextcloud abhaken.");
+            throw new InvalidOperationException(L.T("Wiederkehrende Aufgabe bitte in Nextcloud abhaken.", "Please tick off recurring tasks in Nextcloud."));
 
         using var put = Request(HttpMethod.Put, taskId);
         if (current.Headers.ETag is { } tag) put.Headers.IfMatch.Add(tag);
@@ -269,13 +269,13 @@ public sealed partial class Nextcloud(string server, string user, string passwor
         throw new HttpRequestException(status switch
         {
             _ when (int)status is 301 or 302 or 307 or 308 && elsewhere is not null =>
-                $"Adresse leitet weiter auf {new Uri(new Uri(server), elsewhere)}. Bitte diese eintragen.",
-            HttpStatusCode.Unauthorized => "Anmeldung abgelehnt. Benutzername und App-Passwort prüfen.",
-            HttpStatusCode.Forbidden => "Keine Schreibrechte.",
-            HttpStatusCode.Locked => "Gerade gesperrt, bitte später nochmal.",
-            HttpStatusCode.InsufficientStorage => "Kein Speicherplatz mehr am Server.",
-            HttpStatusCode.PreconditionFailed => "Inzwischen woanders geändert, bitte nochmal.",
-            _ => $"Fehler {(int)status} ({method})",
+                L.T($"Adresse leitet weiter auf {new Uri(new Uri(server), elsewhere)}. Bitte diese eintragen.", $"The address redirects to {new Uri(new Uri(server), elsewhere)}. Please enter that one."),
+            HttpStatusCode.Unauthorized => L.T("Anmeldung abgelehnt. Benutzername und App-Passwort prüfen.", "Sign-in rejected. Check user name and app password."),
+            HttpStatusCode.Forbidden => L.T("Keine Schreibrechte.", "No write permission."),
+            HttpStatusCode.Locked => L.T("Gerade gesperrt, bitte später nochmal.", "Locked right now, please try again later."),
+            HttpStatusCode.InsufficientStorage => L.T("Kein Speicherplatz mehr am Server.", "No space left on the server."),
+            HttpStatusCode.PreconditionFailed => L.T("Inzwischen woanders geändert, bitte nochmal.", "Changed elsewhere meanwhile, please try again."),
+            _ => L.T($"Fehler {(int)status} ({method})", $"Error {(int)status} ({method})"),
         }, null, status);
     }
 }

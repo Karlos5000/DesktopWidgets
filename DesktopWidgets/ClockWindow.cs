@@ -13,7 +13,7 @@ namespace DesktopWidgets;
 // The tree is built once per settings change; a tick only updates texts.
 public class ClockWindow : WidgetWindow
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+    private static readonly CultureInfo De = L.Culture;
 
     private readonly DispatcherTimer _timer = new();
     private readonly List<Action<DateTime>> _updates = [];
@@ -25,7 +25,7 @@ public class ClockWindow : WidgetWindow
     {
         Title = "Clock";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.ClockTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -114,11 +114,11 @@ public class ClockWindow : WidgetWindow
             var now = utc.ToLocalTime();
             time.Text = now.ToString("HH:mm", De);
             seconds.Text = now.ToString("ss", De);
-            date.Text = now.ToString("dddd, d. MMMM", De);
+            date.Text = now.ToString(L.T("dddd, d. MMMM", "dddd, d MMMM"), De);
 
             var (day, name) = Dates.NextHoliday(now);
-            week.Text = $"KW {ISOWeek.GetWeekOfYear(now)}";
-            holiday.Text = day == now.Date ? $"Heute: {name}" : $"{name}: {day.ToString("ddd d. MMM", De)}";
+            week.Text = L.T($"KW {ISOWeek.GetWeekOfYear(now)}", $"Week {ISOWeek.GetWeekOfYear(now)}");
+            holiday.Text = day == now.Date ? L.T($"Heute: {name}", $"Today: {name}") : $"{name}: {day.ToString("ddd d. MMM", De)}";
         });
 
         var panel = new StackPanel();
@@ -164,7 +164,7 @@ public class ClockWindow : WidgetWindow
                 var sign = difference < TimeSpan.Zero ? "−" : "+";
                 var hours = difference.Duration();
                 var text = hours.Minutes == 0 ? $"{sign}{(int)hours.TotalHours} h" : $"{sign}{(int)hours.TotalHours}:{hours.Minutes:00} h";
-                var day = there.Date > here.Date ? " · morgen" : there.Date < here.Date ? " · gestern" : "";
+                var day = there.Date > here.Date ? L.T(" · morgen", " · tomorrow") : there.Date < here.Date ? L.T(" · gestern", " · yesterday") : "";
                 var night = there.Hour is < 6 or >= 20 ? "☾" : "☀";
                 offset.Text = $"{night} {text}{day}";
                 time.Text = there.ToString(ClockSettings.Current.ShowSeconds ? "HH:mm:ss" : "HH:mm", De);
@@ -198,15 +198,15 @@ public class ClockWindow : WidgetWindow
                 var (title, remaining) = event_(utc);
                 name.Text = title;
                 if (remaining is not { } r) left.Text = greeting;
-                else if (s.ShowSeconds) left.Text = $"{r.Days} T {r:hh\\:mm\\:ss}";
-                else left.Text = $"{r.Days} T {r.Hours} h {r.Minutes} min";
+                else if (s.ShowSeconds) left.Text = $"{r.Days} {L.T("T", "d")} {r:hh\\:mm\\:ss}";
+                else left.Text = L.T($"{r.Days} T {r.Hours} h {r.Minutes} min", $"{r.Days} d {r.Hours} h {r.Minutes} min");
             });
         }
 
         if (s.Countdown is Countdown.Christmas or Countdown.Both)
-            Add(utc => Dates.Christmas(s.CountdownCountry, zone, utc), "Frohe Weihnachten!");
+            Add(utc => Dates.Christmas(s.CountdownCountry, zone, utc), L.T("Frohe Weihnachten!", "Merry Christmas!"));
         if (s.Countdown is Countdown.NewYear or Countdown.Both)
-            Add(utc => Dates.NewYear(zone, utc), "Prosit Neujahr!");
+            Add(utc => Dates.NewYear(zone, utc), L.T("Prosit Neujahr!", "Happy New Year!"));
         return Tile(rows);
     }
 
@@ -219,7 +219,7 @@ public class ClockWindow : WidgetWindow
 
         void Refresh()
         {
-            start!.Content = watch.IsRunning ? "Stopp" : "Start";
+            start!.Content = watch.IsRunning ? L.T("Stopp", "Stop") : "Start";
             laps.Text = string.Join("\n", Alerts.Laps.Select((lap, i) => $"{i + 1}.  {Format(lap)}").TakeLast(5));
             laps.Visibility = Alerts.Laps.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
             Tick();
@@ -231,7 +231,7 @@ public class ClockWindow : WidgetWindow
             else watch.Start();
             Refresh();
         });
-        var lapButton = Command("Runde", () =>
+        var lapButton = Command(L.T("Runde", "Lap"), () =>
         {
             if (watch.IsRunning) Alerts.Laps.Add(watch.Elapsed);
             Refresh();
@@ -244,10 +244,10 @@ public class ClockWindow : WidgetWindow
         });
 
         _updates.Add(_ => value.Text = Format(watch.Elapsed));
-        start.Content = watch.IsRunning ? "Stopp" : "Start";
+        start.Content = watch.IsRunning ? L.T("Stopp", "Stop") : "Start";
         laps.Text = string.Join("\n", Alerts.Laps.Select((lap, i) => $"{i + 1}.  {Format(lap)}").TakeLast(5));
         laps.Visibility = Alerts.Laps.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        return Tile(Section("Stoppuhr", value, Buttons(start, lapButton, reset), laps));
+        return Tile(Section(L.T("Stoppuhr", "Stopwatch"), value, Buttons(start, lapButton, reset), laps));
 
         static string Format(TimeSpan t) => $"{(int)t.TotalHours:00}:{t:mm\\:ss\\.f}";
     }
@@ -292,11 +292,11 @@ public class ClockWindow : WidgetWindow
             time.Text = alarm.Time;
             time.Width = 62;
             var kind = Text(12, muted: true);
-            kind.Text = (alarm.Daily ? "täglich" : "einmal") + (alarm.Radio is null ? "" : " ♪");
+            kind.Text = (alarm.Daily ? L.T("täglich", "daily") : L.T("einmal", "once")) + (alarm.Radio is null ? "" : " ♪");
             kind.ToolTip = alarm.Radio?.Name;
             var left = Text(12, muted: true, align: TextAlignment.Right);
             // Filled while the alarm is on. Saving rebuilds the widget.
-            var power = Command(alarm.Enabled ? "An" : "Aus", () =>
+            var power = Command(alarm.Enabled ? L.T("An", "On") : L.T("Aus", "Off"), () =>
             {
                 alarm.Enabled = !alarm.Enabled;
                 ClockSettings.Current.Save();
@@ -334,10 +334,10 @@ public class ClockWindow : WidgetWindow
         if (rows.Children.Count == 0)
         {
             var none = Text(12, muted: true, align: TextAlignment.Center);
-            none.Text = "Kein Wecker · Rechtsklick → Einstellungen";
+            none.Text = L.T("Kein Wecker · Rechtsklick → Einstellungen", "No alarm · right-click → Settings");
             rows.Children.Add(none);
         }
-        return Tile(Section("Wecker", rows));
+        return Tile(Section(L.T("Wecker", "Alarm"), rows));
     }
 
     private StackPanel Section(string title, params UIElement[] children)

@@ -80,9 +80,9 @@ public class WidgetWindow : Window
         ShowInTaskbar = false;
         Template = BackdropTemplate;
 
-        var exit = new MenuItem { Header = "Beenden" };
+        var exit = new MenuItem { Header = L.T("Beenden", "Exit") };
         exit.Click += (_, _) => Application.Current.Shutdown();
-        var pin = new MenuItem { Header = "Positionen fixieren", IsCheckable = true };
+        var pin = new MenuItem { Header = L.T("Positionen fixieren", "Lock positions"), IsCheckable = true };
         pin.Click += (_, _) => Locked = pin.IsChecked;
         ContextMenu = new ContextMenu { Items = { pin, exit } };
         // The tray menu changes the same setting.

@@ -18,7 +18,7 @@ public class Alarm
     public RadioStation? Radio { get; set; } // wakes with this station instead of the alarm sound
 
     public override string ToString() =>
-        $"{Time}  {(Daily ? "täglich" : "einmal")}{(Enabled ? "" : "  (aus)")}{(Radio is null ? "" : $"  ♪ {Radio.Name}")}";
+        $"{Time}  {(Daily ? L.T("täglich", "daily") : L.T("einmal", "once"))}{(Enabled ? "" : L.T("  (aus)", "  (off)"))}{(Radio is null ? "" : $"  ♪ {Radio.Name}")}";
 }
 
 public class ClockSettings

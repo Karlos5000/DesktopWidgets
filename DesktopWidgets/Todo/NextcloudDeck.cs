@@ -25,7 +25,7 @@ public sealed partial class Nextcloud
     {
         var stacks = (await DeckAsync(HttpMethod.Get, $"{DeckPath}/{board}/stacks"))!.AsArray().OfType<JsonNode>();
         var first = stacks.OrderBy(s => (long?)s["order"] ?? 0).ThenBy(s => (long)s["id"]!).FirstOrDefault()
-                    ?? throw new InvalidOperationException("Das Board hat noch keine Spalte.");
+                    ?? throw new InvalidOperationException(L.T("Das Board hat noch keine Spalte.", "The board has no column yet."));
         var card = new JsonObject { ["title"] = title, ["type"] = "plain", ["order"] = 999 };
         if (due is { } day)
             card["duedate"] = new DateTimeOffset(DateTime.SpecifyKind(day.Date.AddHours(12), DateTimeKind.Local))

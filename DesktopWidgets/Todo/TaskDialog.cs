@@ -13,14 +13,14 @@ public sealed class TaskDialog : Window
     private readonly TextBox _due = new();
     private readonly ComboBox _list = new();
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) };
-    private readonly Button _save = new() { Content = "Speichern", Padding = new Thickness(16, 4, 16, 4), IsDefault = true };
+    private readonly Button _save = new() { Content = L.T("Speichern", "Save"), Padding = new Thickness(16, 4, 16, 4), IsDefault = true };
 
     private TaskDialog()
     {
 #pragma warning disable WPF0001
         ThemeMode = ThemeMode.System;
 #pragma warning restore WPF0001
-        Title = "Neue Aufgabe";
+        Title = L.T("Neue Aufgabe", "New task");
         Width = 360;
         SizeToContent = SizeToContent.Height;
         ResizeMode = ResizeMode.NoResize;
@@ -31,15 +31,15 @@ public sealed class TaskDialog : Window
         _list.DisplayMemberPath = "Value";
         _list.SelectedIndex = Math.Max(0, lists.FindIndex(l => l.Key == TodoSettings.Current.LastList));
 
-        var today = new Button { Content = "Heute", Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 6, 6, 0) };
-        var tomorrow = new Button { Content = "Morgen", Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 6, 0, 0) };
+        var today = new Button { Content = L.T("Heute", "Today"), Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 6, 6, 0) };
+        var tomorrow = new Button { Content = L.T("Morgen", "Tomorrow"), Padding = new Thickness(10, 2, 10, 2), Margin = new Thickness(0, 6, 0, 0) };
         today.Click += (_, _) => _due.Text = DateTime.Today.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         tomorrow.Click += (_, _) => _due.Text = DateTime.Today.AddDays(1).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
         var quick = new StackPanel { Orientation = Orientation.Horizontal };
         quick.Children.Add(today);
         quick.Children.Add(tomorrow);
 
-        var cancel = new Button { Content = "Abbrechen", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
+        var cancel = new Button { Content = L.T("Abbrechen", "Cancel"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), IsCancel = true };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0), HorizontalAlignment = HorizontalAlignment.Right };
         buttons.Children.Add(_save);
         buttons.Children.Add(cancel);
@@ -51,10 +51,10 @@ public sealed class TaskDialog : Window
             AutomationProperties.SetName(control, label);
             panel.Children.Add(control);
         }
-        Add("Aufgabe", _title);
-        Add("Fällig am (leer = ohne)", _due);
+        Add(L.T("Aufgabe", "Task"), _title);
+        Add(L.T("Fällig am (leer = ohne)", "Due on (empty = none)"), _due);
         panel.Children.Add(quick);
-        Add("Liste", _list);
+        Add(L.T("Liste", "List"), _list);
         panel.Children.Add(_status);
         panel.Children.Add(buttons);
         Content = panel;
@@ -91,12 +91,12 @@ public sealed class TaskDialog : Window
         if (_title.Text.Trim() == "" || !TryReadDate(_due.Text, out var due)
             || _list.SelectedItem is not KeyValuePair<TaskList, string> list)
         {
-            _status.Text = "Bitte Aufgabe eingeben, Datum wie 12.03.2027 oder leer.";
+            _status.Text = L.T("Bitte Aufgabe eingeben, Datum wie 12.03.2027 oder leer.", "Please enter a task; date like 12.03.2027 (day.month.year) or empty.");
             return;
         }
 
         _save.IsEnabled = false;
-        _status.Text = "Speichern …";
+        _status.Text = L.T("Speichern …", "Saving …");
         try
         {
             await TodoService.AddAsync(list.Key, _title.Text.Trim(), due);
@@ -105,7 +105,7 @@ public sealed class TaskDialog : Window
         catch (Exception e)
         {
             // Stays open, so nothing typed is lost.
-            _status.Text = $"Nicht gespeichert: {e.Message}";
+            _status.Text = L.T($"Nicht gespeichert: {e.Message}", $"Not saved: {e.Message}");
             _save.IsEnabled = true;
         }
     }

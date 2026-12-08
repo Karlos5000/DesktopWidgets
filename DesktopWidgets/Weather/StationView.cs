@@ -29,7 +29,7 @@ public class StationView
 
     internal const double VerticalWidth = 316;
 
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+    private static readonly CultureInfo De = L.Culture;
 
     private readonly StationSettings _settings;
     private readonly Theme _theme;
@@ -56,7 +56,7 @@ public class StationView
 
         if (forecast is null)
         {
-            root.Children.Add(Tile(Text("Wetter wird geladen …", 15)));
+            root.Children.Add(Tile(Text(L.T("Wetter wird geladen …", "Loading weather …"), 15)));
         }
         else
         {
@@ -100,9 +100,9 @@ public class StationView
         var text = first.Level >= 3 ? Brushes.White : Brushes.Black;
 
         string When(DateTime t) => t.Date == DateTime.Today ? $"{t:HH:mm}" : t.ToString("ddd HH:mm", De);
-        var time = first.Start > DateTime.Now ? $"ab {When(first.Start)}"
+        var time = first.Start > DateTime.Now ? L.T($"ab {When(first.Start)}", $"from {When(first.Start)}")
             : first.End == DateTime.MaxValue ? ""
-            : $"bis {When(first.End)}";
+            : L.T($"bis {When(first.End)}", $"until {When(first.End)}");
         if (warnings.Count > 1) time += $" · +{warnings.Count - 1}";
 
         var title = Text($"⚠ {first.Title}", 13);
@@ -126,7 +126,7 @@ public class StationView
         var source = _settings.Country == "DE" ? "DWD (Bright Sky)" : "GeoSphere Austria";
         tile.ToolTip = new TextBlock
         {
-            Text = $"{string.Join("\n\n", details)}\n\nQuelle: {source}",
+            Text = L.T($"{string.Join("\n\n", details)}\n\nQuelle: {source}", $"{string.Join("\n\n", details)}\n\nSource: {source}"),
             TextWrapping = TextWrapping.Wrap,
             MaxWidth = 320,
         };
@@ -141,7 +141,7 @@ public class StationView
             Text(_settings.Place, 12, muted: true),
             line,
             Text(WeatherIcons.Describe(now.Code), 14, align: TextAlignment.Center),
-            Text($"Gefühlt {Format(now.Feels)}°", 12, muted: true, align: TextAlignment.Center)), minWidth: 190);
+            Text(L.T($"Gefühlt {Format(now.Feels)}°", $"Feels like {Format(now.Feels)}°"), 12, muted: true, align: TextAlignment.Center)), minWidth: 190);
     }
 
     private FrameworkElement StationBlock(Current now)
@@ -154,21 +154,21 @@ public class StationView
             _ => " →",
         };
         return Tile(Pairs(2,
-            ("Feuchte", $"{Format(now.Humidity)} %"),
-            ("Taupunkt", $"{Format(now.DewPoint)}°"),
-            ("Luftdruck", $"{Format(now.Pressure)} hPa{trend}"),
+            (L.T("Feuchte", "Humidity"), $"{Format(now.Humidity)} %"),
+            (L.T("Taupunkt", "Dew point"), $"{Format(now.DewPoint)}°"),
+            (L.T("Luftdruck", "Pressure"), $"{Format(now.Pressure)} hPa{trend}"),
             ("Wind", $"{Format(now.Wind)} km/h"),
-            ("Böen", $"{Format(now.Gusts)} km/h"),
-            ("Windrichtung", Compass(now.WindDirection))), minWidth: 230);
+            (L.T("Böen", "Gusts"), $"{Format(now.Gusts)} km/h"),
+            (L.T("Windrichtung", "Wind direction"), Compass(now.WindDirection))), minWidth: 230);
     }
 
     private FrameworkElement SunBlock(Forecast forecast)
     {
         var today = forecast.Days[0];
         return Tile(Pairs(_wide ? 1 : 3,
-            ("Aufgang", today.Sunrise?.ToString("HH:mm") ?? "–"),
-            ("Untergang", today.Sunset?.ToString("HH:mm") ?? "–"),
-            ("UV jetzt/max", $"{Format(forecast.Now.Uv)} / {Format(today.UvMax)}")), minWidth: 110);
+            (L.T("Aufgang", "Sunrise"), today.Sunrise?.ToString("HH:mm") ?? "–"),
+            (L.T("Untergang", "Sunset"), today.Sunset?.ToString("HH:mm") ?? "–"),
+            (L.T("UV jetzt/max", "UV now/max"), $"{Format(forecast.Now.Uv)} / {Format(today.UvMax)}")), minWidth: 110);
     }
 
     private FrameworkElement MoonBlock()
@@ -181,42 +181,42 @@ public class StationView
         var icon = MoonPhase.Icon(phase, _settings.Latitude < 0, 56, dark, lit, color ? dark : _theme.Text);
         icon.Margin = new Thickness(0, 2, 0, 4);
 
-        string Date(double target) => MoonPhase.Next(now, target).ToLocalTime().ToString("d. MMM", De);
+        string Date(double target) => MoonPhase.Next(now, target).ToLocalTime().ToString(L.T("d. MMM", "d MMM"), De);
 
         return Tile(Column(
             icon,
             Text(MoonPhase.Name(phase), 12, align: TextAlignment.Center),
-            Text($"{Format(MoonPhase.Illumination(phase) * 100)} % beleuchtet", 10, muted: true, align: TextAlignment.Center),
-            Text($"Vollmond {Date(0.5)}", 10, muted: true, align: TextAlignment.Center),
-            Text($"Neumond {Date(0)}", 10, muted: true, align: TextAlignment.Center)), minWidth: 140);
+            Text(L.T($"{Format(MoonPhase.Illumination(phase) * 100)} % beleuchtet", $"{Format(MoonPhase.Illumination(phase) * 100)} % lit"), 10, muted: true, align: TextAlignment.Center),
+            Text(L.T($"Vollmond {Date(0.5)}", $"Full moon {Date(0.5)}"), 10, muted: true, align: TextAlignment.Center),
+            Text(L.T($"Neumond {Date(0)}", $"New moon {Date(0)}"), 10, muted: true, align: TextAlignment.Center)), minWidth: 140);
     }
 
     private FrameworkElement AirBlock(Air? air)
     {
-        if (air is null) return Tile(Text("Luftdaten fehlen", 12, muted: true), minWidth: 150);
+        if (air is null) return Tile(Text(L.T("Luftdaten fehlen", "No air data"), 12, muted: true), minWidth: 150);
 
         // European Air Quality Index bands.
         var quality = air.Aqi switch
         {
             null => "–",
-            <= 20 => "Gut",
-            <= 40 => "Ok",
-            <= 60 => "Mäßig",
-            <= 80 => "Schlecht",
-            <= 100 => "Sehr schlecht",
-            _ => "Extrem",
+            <= 20 => L.T("Gut", "Good"),
+            <= 40 => L.T("Ok", "Fair"),
+            <= 60 => L.T("Mäßig", "Moderate"),
+            <= 80 => L.T("Schlecht", "Poor"),
+            <= 100 => L.T("Sehr schlecht", "Very poor"),
+            _ => L.T("Extrem", "Extreme"),
         };
 
         var known = air.Pollen.Where(p => p.Value is not null).ToList();
         var active = known.Where(p => p.Value >= 1).OrderByDescending(p => p.Value).ToList();
-        var pollen = known.Count == 0 ? "keine Daten"
-            : active.Count == 0 ? "keine Belastung"
+        var pollen = known.Count == 0 ? L.T("keine Daten", "no data")
+            : active.Count == 0 ? L.T("keine Belastung", "none")
             : string.Join("\n", active.Select(p => $"{p.Name} {Format(p.Value)}/m³"));
 
         return Tile(Pairs(1,
-            ("Luftqualität", $"{quality} ({Format(air.Aqi)})"),
-            ("PM2,5 / PM10", $"{Format(air.Pm25)} / {Format(air.Pm10)}"),
-            ("Pollen", pollen)), minWidth: 150);
+            (L.T("Luftqualität", "Air quality"), $"{quality} ({Format(air.Aqi)})"),
+            (L.T("PM2,5 / PM10", "PM2.5 / PM10"), $"{Format(air.Pm25)} / {Format(air.Pm10)}"),
+            (L.T("Pollen", "Pollen"), pollen)), minWidth: 150);
     }
 
     // Every third hour of the next 24.
@@ -237,7 +237,7 @@ public class StationView
 
     private FrameworkElement DaysBlock(IReadOnlyList<Day> days)
     {
-        string Name(Day day) => day == days[0] ? "Heute" : day.Date.ToString("ddd d.", De);
+        string Name(Day day) => day == days[0] ? L.T("Heute", "Today") : day.Date.ToString(L.T("ddd d.", "ddd d"), De);
 
         if (_wide)
         {
@@ -284,7 +284,7 @@ public class StationView
         value is { } v ? Math.Round(v, MidpointRounding.AwayFromZero).ToString("0", De) : "–";
 
     private static string Compass(double? degrees) => degrees is { } d
-        ? new[] { "N", "NO", "O", "SO", "S", "SW", "W", "NW" }[(int)Math.Round(d / 45) % 8]
+        ? new[] { "N", L.T("NO", "NE"), L.T("O", "E"), L.T("SO", "SE"), "S", "SW", "W", "NW" }[(int)Math.Round(d / 45) % 8]
         : "–";
 
     private Image Icon(int code, bool day, double size) =>

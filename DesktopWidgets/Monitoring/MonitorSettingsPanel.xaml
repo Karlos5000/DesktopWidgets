@@ -1,18 +1,18 @@
 <UserControl x:Class="DesktopWidgets.Monitoring.MonitorSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets">
     <StackPanel Margin="14" Width="300" HorizontalAlignment="Left">
-        <TextBlock Text="Ausrichtung" Margin="0,0,0,4"/>
+        <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,0,0,4"/>
         <ComboBox x:Name="LayoutBox"/>
         <TextBlock Text="Look" Margin="0,12,0,4"/>
         <ComboBox x:Name="LookBox"/>
-        <TextBlock Text="CPU, RAM, Grafik und Netzwerk als" Margin="0,12,0,4"/>
+        <TextBlock Text="{l:Tr 'CPU, RAM, Grafik und Netzwerk als', 'Show CPU, RAM, graphics and network as'}" Margin="0,12,0,4"/>
         <ComboBox x:Name="CurveBox"/>
 
-        <TextBlock Text="Anzeigen" Margin="0,16,0,4"/>
-        <CheckBox x:Name="GpuBox" Content="Grafikkarten" Margin="0,2"/>
-        <CheckBox x:Name="NetworkBox" Content="Netzwerk" Margin="0,2"/>
-        <CheckBox x:Name="DrivesBox" Content="Laufwerke" Margin="0,2"/>
-        <CheckBox x:Name="ProgramsBox" Content="Programme mit der meisten Last" Margin="0,2"/>
+        <TextBlock Text="{l:Tr 'Anzeigen', 'Show'}" Margin="0,16,0,4"/>
+        <CheckBox x:Name="GpuBox" Content="{l:Tr 'Grafikkarten', 'Graphics cards'}" Margin="0,2"/>
+        <CheckBox x:Name="NetworkBox" Content="{l:Tr 'Netzwerk', 'Network'}" Margin="0,2"/>
+        <CheckBox x:Name="DrivesBox" Content="{l:Tr 'Laufwerke', 'Drives'}" Margin="0,2"/>
+        <CheckBox x:Name="ProgramsBox" Content="{l:Tr 'Programme mit der meisten Last', 'Programs with the most load'}" Margin="0,2"/>
     </StackPanel>
 </UserControl>

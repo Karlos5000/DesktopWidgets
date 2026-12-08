@@ -16,9 +16,9 @@ public partial class ClockSettingsPanel : UserControl
         var settings = ClockSettings.Current;
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
-        CountdownBox.ItemsSource = new[] { "Aus", "Weihnachten", "Silvester", "Beide" };
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        CountdownBox.ItemsSource = new[] { L.T("Aus", "Off"), L.T("Weihnachten", "Christmas"), L.T("Silvester", "New Year"), L.T("Beide", "Both") };
         CountryBox.ItemsSource = SettingsWindow.Countries().Where(c => c.Key != "").ToList();
 
         LayoutBox.SelectedIndex = (int)settings.Layout;
@@ -72,7 +72,7 @@ public partial class ClockSettingsPanel : UserControl
         {
             if (AlarmsBox.SelectedItem is not Alarm alarm)
             {
-                AlarmStatus.Text = "Zuerst einen Wecker in der Liste anklicken.";
+                AlarmStatus.Text = L.T("Zuerst einen Wecker in der Liste anklicken.", "Click an alarm in the list first.");
                 return;
             }
             alarm.Radio = ChosenRadio();
@@ -96,12 +96,12 @@ public partial class ClockSettingsPanel : UserControl
         var name = SearchBox.Text.Trim();
         if (name.Length < 2) return;
 
-        SearchStatus.Text = "Suche …";
+        SearchStatus.Text = L.T("Suche …", "Searching …");
         var results = await Stations.SearchAsync(name, "");
         ResultsBox.ItemsSource = results?.Where(p => p.TimeZone != "").ToList();
-        SearchStatus.Text = results is null ? "Suche fehlgeschlagen"
-            : results.Count == 0 ? "Nichts gefunden"
-            : "Anklicken zum Hinzufügen";
+        SearchStatus.Text = results is null ? L.T("Suche fehlgeschlagen", "Search failed")
+            : results.Count == 0 ? L.T("Nichts gefunden", "Nothing found")
+            : L.T("Anklicken zum Hinzufügen", "Click to add");
     }
 
     private void AddZone()
@@ -110,15 +110,15 @@ public partial class ClockSettingsPanel : UserControl
 
         var zone = new Zone(place.Name, place.CountryCode, place.TimeZone);
         if (!ClockSettings.Current.Zones.Contains(zone)) ClockSettings.Current.Zones.Add(zone);
-        SearchStatus.Text = $"{place.Name} hinzugefügt";
+        SearchStatus.Text = L.T($"{place.Name} hinzugefügt", $"{place.Name} added");
         Save();
     }
 
     private void AddAlarm()
     {
-        if (!TimeOnly.TryParse(AlarmTimeBox.Text.Trim(), CultureInfo.GetCultureInfo("de-AT"), out var time))
+        if (!TimeOnly.TryParse(AlarmTimeBox.Text.Trim(), L.Culture, out var time))
         {
-            AlarmStatus.Text = "Uhrzeit bitte so eingeben: 07:30";
+            AlarmStatus.Text = L.T("Uhrzeit bitte so eingeben: 07:30", "Please enter the time like 07:30");
             return;
         }
         ClockSettings.Current.Alarms.Add(new Alarm
@@ -137,12 +137,12 @@ public partial class ClockSettingsPanel : UserControl
     {
         var chosen = AlarmSoundBox.SelectedItem as string;
         _radios = MusicSettings.Current.Favorites.ToList();
-        var names = _radios.Select(r => "Radio: " + r.Name).Prepend("Normaler Weckton").ToList();
+        var names = _radios.Select(r => L.T("Radio: ", "Radio: ") + r.Name).Prepend(L.T("Normaler Weckton", "Normal alarm sound")).ToList();
         AlarmSoundBox.ItemsSource = names;
         AlarmSoundBox.SelectedIndex = Math.Max(0, names.IndexOf(chosen ?? ""));
     }
 
-    private void ShowVolume() => AlarmVolumeLabel.Text = $"Lautstärke Radiowecker: {ClockSettings.Current.AlarmVolume} %";
+    private void ShowVolume() => AlarmVolumeLabel.Text = L.T($"Lautstärke Radiowecker: {ClockSettings.Current.AlarmVolume} %", $"Radio alarm volume: {ClockSettings.Current.AlarmVolume} %");
 
     private void Apply()
     {

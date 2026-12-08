@@ -12,12 +12,12 @@ public partial class MusicSettingsPanel : UserControl
         var settings = MusicSettings.Current;
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         HeightSlider.Value = settings.Height;
-        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
+        HeightLabel.Text = L.T($"Höhe (vertikal): {settings.Height}", $"Height (vertical): {settings.Height}");
         CountryBox.ItemsSource = SettingsWindow.Countries();
         CountryBox.SelectedValue = StationSettings.Current.Country; // the country of the weather
         ShowFavorites();
@@ -44,22 +44,22 @@ public partial class MusicSettingsPanel : UserControl
         settings.Layout = (Layout)LayoutBox.SelectedIndex;
         settings.Look = (Look)LookBox.SelectedIndex;
         settings.Height = (int)HeightSlider.Value;
-        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
+        HeightLabel.Text = L.T($"Höhe (vertikal): {settings.Height}", $"Height (vertical): {settings.Height}");
         settings.Save();
     }
 
     private async Task SearchAsync()
     {
-        SearchStatus.Text = "Suche …";
+        SearchStatus.Text = L.T("Suche …", "Searching …");
         try
         {
             var found = await RadioDirectory.SearchAsync(SearchBox.Text.Trim(), (string?)CountryBox.SelectedValue ?? "");
             ResultsBox.ItemsSource = found;
-            SearchStatus.Text = found.Count == 0 ? "Nichts gefunden" : "Doppelklick = Favorit";
+            SearchStatus.Text = found.Count == 0 ? L.T("Nichts gefunden", "Nothing found") : L.T("Doppelklick = Favorit", "Double-click = favourite");
         }
         catch (Exception)
         {
-            SearchStatus.Text = "Suche gerade nicht erreichbar";
+            SearchStatus.Text = L.T("Suche gerade nicht erreichbar", "Search not reachable right now");
         }
     }
 
@@ -69,13 +69,13 @@ public partial class MusicSettingsPanel : UserControl
         var settings = MusicSettings.Current;
         if (settings.Favorites.Any(f => f.Url == station.Url))
         {
-            SearchStatus.Text = "Schon bei den Favoriten";
+            SearchStatus.Text = L.T("Schon bei den Favoriten", "Already a favourite");
             return;
         }
         settings.Favorites.Add(station);
         settings.Save();
         ShowFavorites();
-        SearchStatus.Text = "Hinzugefügt";
+        SearchStatus.Text = L.T("Hinzugefügt", "Added");
     }
 
     private void AddOwn()
@@ -83,7 +83,7 @@ public partial class MusicSettingsPanel : UserControl
         var url = OwnUrlBox.Text.Trim();
         if (!RadioDirectory.IsStream(url))
         {
-            SearchStatus.Text = "Die Adresse muss mit http:// oder https:// beginnen.";
+            SearchStatus.Text = L.T("Die Adresse muss mit http:// oder https:// beginnen.", "The address must start with http:// or https://.");
             return;
         }
         var name = OwnNameBox.Text.Trim();

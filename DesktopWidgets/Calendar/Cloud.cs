@@ -81,7 +81,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
             var code = await ReceiveAsync(listener, state, cancel);
             var token = await TokenAsync(endpoints, clientId, clientSecret, http,
                 ("grant_type", "authorization_code"), ("code", code), ("redirect_uri", redirect), ("code_verifier", verifier));
-            return (string?)token["refresh_token"] ?? throw new InvalidOperationException("Keine Dauer-Anmeldung erhalten.");
+            return (string?)token["refresh_token"] ?? throw new InvalidOperationException(L.T("Keine Dauer-Anmeldung erhalten.", "No permanent sign-in received."));
         }
         finally
         {
@@ -118,8 +118,8 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
 
             var ours = query.GetValueOrDefault("state") == state;
             var page = ours && query.ContainsKey("code")
-                ? "Angemeldet. Dieses Fenster kann geschlossen werden."
-                : "Anmeldung nicht abgeschlossen.";
+                ? L.T("Angemeldet. Dieses Fenster kann geschlossen werden.", "Signed in. You can close this window.")
+                : L.T("Anmeldung nicht abgeschlossen.", "Sign-in not completed.");
             var body = Encoding.UTF8.GetBytes($"<!doctype html><meta charset=utf-8><p>{page}</p>");
             await stream.WriteAsync(Encoding.ASCII.GetBytes(
                 $"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n"), cancel);
@@ -127,7 +127,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
 
             if (!ours) continue; // e.g. a favicon request
             return query.GetValueOrDefault("code")
-                   ?? throw new InvalidOperationException($"Abgelehnt: {query.GetValueOrDefault("error")}");
+                   ?? throw new InvalidOperationException(L.T($"Abgelehnt: {query.GetValueOrDefault("error")}", $"Rejected: {query.GetValueOrDefault("error")}"));
         }
     }
 
@@ -140,7 +140,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
         using var response = await http.PostAsync(endpoints.Token, new FormUrlEncodedContent(form));
         var json = JsonNode.Parse(await response.Content.ReadAsStringAsync())!;
         if (!response.IsSuccessStatusCode)
-            throw new UnauthorizedAccessException((string?)json["error_description"] ?? (string?)json["error"] ?? "Anmeldung abgelehnt");
+            throw new UnauthorizedAccessException((string?)json["error_description"] ?? (string?)json["error"] ?? L.T("Anmeldung abgelehnt", "Sign-in rejected"));
         return json;
     }
 
@@ -175,7 +175,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
             string? message = null;
             try { message = (string?)JsonNode.Parse(text)?["error"]?["message"]; }
             catch (JsonException) { }
-            throw new HttpRequestException(message ?? $"Fehler {(int)response.StatusCode}", null, response.StatusCode);
+            throw new HttpRequestException(message ?? L.T($"Fehler {(int)response.StatusCode}", $"Error {(int)response.StatusCode}"), null, response.StatusCode);
         }
         return text == "" ? null : JsonNode.Parse(text);
     }
@@ -223,7 +223,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
                 var writable = (bool?)calendar["canEdit"] == true;
                 var id = (string)calendar["id"]!;
                 var key = $"outlook|{id}";
-                Calendars.Add(new CalendarInfo(key, (string?)calendar["name"] ?? "Kalender"));
+                Calendars.Add(new CalendarInfo(key, (string?)calendar["name"] ?? L.T("Kalender", "Calendar")));
                 var url = $"{endpoints.Api}/calendars/{Uri.EscapeDataString(id)}/calendarView"
                           + "?$top=500&$select=id,subject,start,end,isAllDay,location,isCancelled"
                           + $"&startDateTime={Utc(from)}&endDateTime={Utc(to)}";
@@ -263,7 +263,7 @@ public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, 
 
     private static Appointment Make(string source, string eventId, string deleteId, string? title, string? location,
         DateTime start, DateTime end, bool allDay) =>
-        new($"{source}|{eventId}|{start:yyyyMMddHHmm}", string.IsNullOrWhiteSpace(title) ? "(ohne Titel)" : title.Trim(),
+        new($"{source}|{eventId}|{start:yyyyMMddHHmm}", string.IsNullOrWhiteSpace(title) ? L.T("(ohne Titel)", "(no title)") : title.Trim(),
             location?.Trim() ?? "", start, end, allDay, source, deleteId);
 
     // Into the main calendar of the account.

@@ -17,8 +17,8 @@ public partial class LauncherSettingsPanel : UserControl
         InitializeComponent();
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
         LayoutBox.SelectedIndex = (int)Settings.Layout;
         LookBox.SelectedIndex = (int)Settings.Look;
         ColumnsSlider.Value = Settings.Columns;
@@ -44,14 +44,14 @@ public partial class LauncherSettingsPanel : UserControl
         };
         NewGroupButton.Click += (_, _) =>
         {
-            if (NameDialog.Ask("Neue Gruppe", "") is not { } name) return;
+            if (NameDialog.Ask(L.T("Neue Gruppe", "New group"), "") is not { } name) return;
             Settings.Groups.Add(new LaunchGroup { Name = name });
             Settings.Group = Settings.Groups.Count - 1;
             Settings.Save();
         };
         RenameGroupButton.Click += (_, _) =>
         {
-            if (NameDialog.Ask("Gruppe umbenennen", Settings.Shown.Name) is not { } name) return;
+            if (NameDialog.Ask(L.T("Gruppe umbenennen", "Rename group"), Settings.Shown.Name) is not { } name) return;
             Settings.Shown.Name = name;
             Settings.Save();
         };
@@ -67,7 +67,7 @@ public partial class LauncherSettingsPanel : UserControl
 
         RenameButton.Click += (_, _) =>
         {
-            if (ItemsBox.SelectedItem is not LaunchItem item || NameDialog.Ask("Umbenennen", item.Name) is not { } name) return;
+            if (ItemsBox.SelectedItem is not LaunchItem item || NameDialog.Ask(L.T("Umbenennen", "Rename"), item.Name) is not { } name) return;
             item.Name = name;
             Settings.Save();
         };
@@ -94,7 +94,7 @@ public partial class LauncherSettingsPanel : UserControl
         AddFileButton.Click += (_, _) =>
         {
             // Without following shortcuts, so their arguments and icon stay.
-            var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, DereferenceLinks = false, Filter = "Alle Dateien|*.*" };
+            var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, DereferenceLinks = false, Filter = L.T("Alle Dateien|*.*", "All files|*.*") };
             if (dialog.ShowDialog() != true) return;
             foreach (var file in dialog.FileNames) Settings.Add(Settings.Shown, file);
         };
@@ -133,10 +133,10 @@ public partial class LauncherSettingsPanel : UserControl
 
     private void ShowSliders()
     {
-        ColumnsLabel.Text = $"Symbole nebeneinander (vertikal): {Settings.Columns}";
-        LengthLabel.Text = $"Länge (horizontal): {Settings.Length} Symbole";
-        BarLabel.Text = $"Höhe (horizontal): {Settings.BarHeight}";
-        HeightLabel.Text = $"Höhe (vertikal): {Settings.Height}";
+        ColumnsLabel.Text = L.T($"Symbole nebeneinander (vertikal): {Settings.Columns}", $"Icons side by side (vertical): {Settings.Columns}");
+        LengthLabel.Text = L.T($"Länge (horizontal): {Settings.Length} Symbole", $"Length (horizontal): {Settings.Length} icons");
+        BarLabel.Text = L.T($"Höhe (horizontal): {Settings.BarHeight}", $"Height (horizontal): {Settings.BarHeight}");
+        HeightLabel.Text = L.T($"Höhe (vertikal): {Settings.Height}", $"Height (vertical): {Settings.Height}");
     }
 
     private void ShowLists()
@@ -152,8 +152,8 @@ public partial class LauncherSettingsPanel : UserControl
     private void RemoveGroup()
     {
         var group = Settings.Shown;
-        if (group.Items.Count > 0 && MessageBox.Show($"Gruppe \"{group.Name}\" mit {group.Items.Count} Einträgen löschen?",
-                "Gruppe löschen", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
+        if (group.Items.Count > 0 && MessageBox.Show(L.T($"Gruppe \"{group.Name}\" mit {group.Items.Count} Einträgen löschen?", $"Delete group \"{group.Name}\" with {group.Items.Count} entries?"),
+                L.T("Gruppe löschen", "Delete group"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
         Settings.Groups.Remove(group);
         if (Settings.Groups.Count == 0) Settings.Groups.Add(new LaunchGroup());
@@ -169,7 +169,7 @@ public partial class LauncherSettingsPanel : UserControl
         }
         catch (Exception)
         {
-            Status.Text = "Programmliste nicht lesbar. \"Datei …\" geht trotzdem.";
+            Status.Text = L.T("Programmliste nicht lesbar. \"Datei …\" geht trotzdem.", "Cannot read the program list. \"File …\" still works.");
             return;
         }
         var words = AppSearchBox.Text.Trim();
@@ -190,7 +190,7 @@ public partial class LauncherSettingsPanel : UserControl
     {
         if (AppsBox.SelectedItem is not KeyValuePair<string, string> app) return;
         Settings.Add(Settings.Shown, app.Value, app.Key);
-        Status.Text = $"{app.Key} hinzugefügt";
+        Status.Text = L.T($"{app.Key} hinzugefügt", $"{app.Key} added");
     }
 
     private void AddWeb()
@@ -199,11 +199,11 @@ public partial class LauncherSettingsPanel : UserControl
         if (address != "" && !address.Contains("://")) address = "https://" + address;
         if (!LauncherSettings.IsWeb(address) || !address.Contains('.'))
         {
-            Status.Text = "Bitte eine Adresse wie orf.at eingeben.";
+            Status.Text = L.T("Bitte eine Adresse wie orf.at eingeben.", "Please enter an address like example.com.");
             return;
         }
         Settings.Add(Settings.Shown, address);
         WebBox.Clear();
-        Status.Text = "Hinzugefügt";
+        Status.Text = L.T("Hinzugefügt", "Added");
     }
 }

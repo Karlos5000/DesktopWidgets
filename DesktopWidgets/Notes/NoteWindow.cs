@@ -26,7 +26,7 @@ public class NoteWindow : WidgetWindow
     {
         Title = "Notes";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.NoteTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -67,16 +67,16 @@ public class NoteWindow : WidgetWindow
             var notes = await NextcloudAccount.Client.ListNotesAsync();
             if (account != NextcloudAccount.Current) return;
             _notes = notes;
-            _status = $"Stand {DateTime.Now:HH:mm}";
+            _status = L.T($"Stand {DateTime.Now:HH:mm}", $"Updated {DateTime.Now:HH:mm}");
         }
         catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.Unauthorized)
         {
             _refused = account;
-            _status = "App-Passwort prüfen";
+            _status = L.T("App-Passwort prüfen", "Check the app password");
         }
         catch (Exception e)
         {
-            _status = $"Nicht geladen: {NextcloudAccount.Explain(e)}";
+            _status = L.T($"Nicht geladen: {NextcloudAccount.Explain(e)}", $"Not loaded: {NextcloudAccount.Explain(e)}");
         }
         Render();
     }
@@ -88,7 +88,7 @@ public class NoteWindow : WidgetWindow
         var wide = s.Layout == Layout.Horizontal;
 
         var header = new DockPanel();
-        var add = Flat("+ Notiz", () => NoteDialog.Create(_notes, () => _ = RefreshAsync()));
+        var add = Flat(L.T("+ Notiz", "+ Note"), () => NoteDialog.Create(_notes, () => _ = RefreshAsync()));
         add.FontSize = 11;
         add.Padding = new Thickness(0);
         add.Margin = new Thickness(12, 0, 0, 0);
@@ -97,7 +97,7 @@ public class NoteWindow : WidgetWindow
         add.IsEnabled = NextcloudAccount.IsConnected;
         DockPanel.SetDock(add, Dock.Right);
         header.Children.Add(add);
-        header.Children.Add(_cards.Text("Notizen", 15));
+        header.Children.Add(_cards.Text(L.T("Notizen", "Notes"), 15));
 
         var root = new DockPanel();
         if (_status != "")
@@ -106,7 +106,7 @@ public class NoteWindow : WidgetWindow
             label.Foreground = _cards.Theme.Footer;
             label.MaxWidth = 290; // a long message must not widen the widget
             var reload = Flat(label, () => _ = RefreshAsync());
-            reload.ToolTip = "Jetzt aktualisieren";
+            reload.ToolTip = L.T("Jetzt aktualisieren", "Refresh now");
             reload.Margin = new Thickness(6, 4, 6, 0);
             reload.HorizontalAlignment = HorizontalAlignment.Left;
             DockPanel.SetDock(reload, Dock.Bottom);
@@ -122,9 +122,9 @@ public class NoteWindow : WidgetWindow
             .OrderBy(c => c == "").ThenBy(c => c, StringComparer.CurrentCultureIgnoreCase).ToList();
 
         if (!NextcloudAccount.IsConnected)
-            root.Children.Add(_cards.Tile(_cards.Text("Nextcloud verbinden:\nRechtsklick → Einstellungen → Konten", 13)));
+            root.Children.Add(_cards.Tile(_cards.Text(L.T("Nextcloud verbinden:\nRechtsklick → Einstellungen → Konten", "Connect Nextcloud:\nright-click → Settings → Accounts"), 13)));
         else if (_notes.Count == 0)
-            root.Children.Add(_cards.Tile(_cards.Text("Keine Notizen", 13, muted: true)));
+            root.Children.Add(_cards.Tile(_cards.Text(L.T("Keine Notizen", "No notes"), 13, muted: true)));
         else if (wide)
         {
             var columns = new StackPanel { Orientation = Orientation.Horizontal };
@@ -150,7 +150,7 @@ public class NoteWindow : WidgetWindow
     }
 
     private static string Heading(string category) =>
-        category == NoteSettings.All ? "Alle" : category == "" ? "Ohne Kategorie" : category;
+        category == NoteSettings.All ? L.T("Alle", "All") : category == "" ? L.T("Ohne Kategorie", "No category") : category;
 
     private IEnumerable<Note> In(string category) =>
         _notes.Where(n => category == NoteSettings.All || n.Category == category)
@@ -180,7 +180,7 @@ public class NoteWindow : WidgetWindow
         label.TextTrimming = TextTrimming.CharacterEllipsis;
         label.MaxWidth = 210;
         var name = Flat(label, () => { });
-        name.ToolTip = "Kategorie wählen";
+        name.ToolTip = L.T("Kategorie wählen", "Choose category");
         name.Click += (_, _) =>
         {
             var menu = new ContextMenu { PlacementTarget = name };
@@ -213,7 +213,7 @@ public class NoteWindow : WidgetWindow
             var row = Flat(text, () => NoteDialog.Open(note, () => _ = RefreshAsync()));
             row.HorizontalAlignment = HorizontalAlignment.Left;
             row.Margin = new Thickness(0, 5, 0, 0);
-            row.ToolTip = "Öffnen";
+            row.ToolTip = L.T("Öffnen", "Open");
             rows.Children.Add(row);
         }
 

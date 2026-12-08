@@ -24,7 +24,7 @@ public partial class AccountsPanel : UserControl
 
         NextcloudServerBox.Text = NextcloudAccount.Current.Server;
         NextcloudUserBox.Text = NextcloudAccount.Current.User;
-        ShowNextcloud(NextcloudAccount.IsConnected ? "Verbunden" : "Nicht verbunden");
+        ShowNextcloud(NextcloudAccount.IsConnected ? L.T("Verbunden", "Connected") : L.T("Nicht verbunden", "Not connected"));
         NextcloudButton.Click += async (_, _) => await ToggleNextcloudAsync();
 
         // The calendar names arrive with the first download.
@@ -38,7 +38,7 @@ public partial class AccountsPanel : UserControl
 
     private void ShowNextcloud(string status)
     {
-        NextcloudButton.Content = NextcloudAccount.IsConnected ? "Trennen" : "Verbinden";
+        NextcloudButton.Content = NextcloudAccount.IsConnected ? L.T("Trennen", "Disconnect") : L.T("Verbinden", "Connect");
         NextcloudStatus.Text = status;
     }
 
@@ -47,7 +47,7 @@ public partial class AccountsPanel : UserControl
         if (NextcloudAccount.IsConnected)
         {
             NextcloudAccount.Disconnect();
-            ShowNextcloud("Nicht verbunden");
+            ShowNextcloud(L.T("Nicht verbunden", "Not connected"));
             return;
         }
         var server = NextcloudServerBox.Text.Trim();
@@ -55,21 +55,21 @@ public partial class AccountsPanel : UserControl
         var password = NextcloudPasswordBox.Password.Trim();
         if (server == "" || user == "" || password == "")
         {
-            ShowNextcloud("Bitte zuerst die Felder ausfüllen.");
+            ShowNextcloud(L.T("Bitte zuerst die Felder ausfüllen.", "Please fill in the fields first."));
             return;
         }
 
         NextcloudButton.IsEnabled = false;
-        ShowNextcloud("Verbinden …");
+        ShowNextcloud(L.T("Verbinden …", "Connecting …"));
         try
         {
             var lists = await NextcloudAccount.ConnectAsync(server, user, password);
             NextcloudPasswordBox.Clear();
-            ShowNextcloud($"Verbunden, {lists} {(lists == 1 ? "Liste" : "Listen")}");
+            ShowNextcloud($"{L.T("Verbunden", "Connected")}, {lists} {(lists == 1 ? L.T("Liste", "list") : L.T("Listen", "lists"))}");
         }
         catch (Exception e)
         {
-            ShowNextcloud($"Nicht verbunden: {NextcloudAccount.Explain(e)}");
+            ShowNextcloud(L.T($"Nicht verbunden: {NextcloudAccount.Explain(e)}", $"Not connected: {NextcloudAccount.Explain(e)}"));
         }
         finally
         {
@@ -111,8 +111,8 @@ public partial class AccountsPanel : UserControl
     {
         var connected = Accounts.IsConnected(service);
         var (button, status) = service == Service.Google ? (GoogleButton, GoogleStatus) : (OutlookButton, OutlookStatus);
-        button.Content = connected ? "Abmelden" : "Anmelden";
-        status.Text = connected ? "Verbunden" : "Nicht verbunden";
+        button.Content = connected ? L.T("Abmelden", "Sign out") : L.T("Anmelden", "Sign in");
+        status.Text = connected ? L.T("Verbunden", "Connected") : L.T("Nicht verbunden", "Not connected");
     }
 
     private async Task ToggleAsync(Service service, string clientId, string secret, TextBlock status)
@@ -126,14 +126,14 @@ public partial class AccountsPanel : UserControl
         }
         if (clientId == "" || (service == Service.Google && secret == ""))
         {
-            status.Text = "Bitte zuerst die Felder ausfüllen.";
+            status.Text = L.T("Bitte zuerst die Felder ausfüllen.", "Please fill in the fields first.");
             return;
         }
 
         // A second click gives up on an unfinished sign-in and starts over.
         _signIn?.Cancel();
         _signIn = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        status.Text = "Im Browser anmelden …";
+        status.Text = L.T("Im Browser anmelden …", "Sign in using the browser …");
         try
         {
             await Accounts.ConnectAsync(service, clientId, secret, _signIn.Token);
@@ -141,11 +141,11 @@ public partial class AccountsPanel : UserControl
         }
         catch (OperationCanceledException)
         {
-            status.Text = "Anmeldung abgebrochen.";
+            status.Text = L.T("Anmeldung abgebrochen.", "Sign-in cancelled.");
         }
         catch (Exception e)
         {
-            status.Text = $"Anmeldung fehlgeschlagen: {e.Message}";
+            status.Text = L.T($"Anmeldung fehlgeschlagen: {e.Message}", $"Sign-in failed: {e.Message}");
         }
     }
 }

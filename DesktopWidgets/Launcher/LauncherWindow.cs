@@ -24,7 +24,7 @@ public class LauncherWindow : WidgetWindow
     {
         Title = "Launcher";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.LauncherTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -67,7 +67,7 @@ public class LauncherWindow : WidgetWindow
         var wide = s.Layout == Layout.Horizontal;
 
         var heading = _cards.Text("Start", 15);
-        var add = Flat("+ Neu", () => SettingsWindow.Open(SettingsWindow.LauncherTab));
+        var add = Flat(L.T("+ Neu", "+ New"), () => SettingsWindow.Open(SettingsWindow.LauncherTab));
         add.FontSize = 11;
         add.Padding = new Thickness(0);
         add.BorderBrush = _cards.Theme.Muted;
@@ -82,7 +82,7 @@ public class LauncherWindow : WidgetWindow
         var group = s.Shown;
         foreach (var item in group.Items) grid.Children.Add(IconButton(group, item, cell));
         FrameworkElement content = group.Items.Count > 0 ? grid
-            : _cards.Text("Leer. Etwas hierher ziehen oder \"+ Neu\".", 12, muted: true);
+            : _cards.Text(L.T("Leer. Etwas hierher ziehen oder \"+ Neu\".", "Empty. Drag something here or use \"+ New\"."), 12, muted: true);
         var scroll = _cards.Scroll(content, _scrolled, group.Name);
 
         Panel root;
@@ -238,7 +238,7 @@ public class LauncherWindow : WidgetWindow
         }
         catch (Exception e) when (e is Win32Exception or FileNotFoundException)
         {
-            button.ToolTip = $"{item.Name}: nicht gefunden";
+            button.ToolTip = L.T($"{item.Name}: nicht gefunden", $"{item.Name}: not found");
             button.Opacity = 0.4;
         }
     }
@@ -265,17 +265,17 @@ public class LauncherWindow : WidgetWindow
         }
 
         Entry(menu, new TextBlock { Text = item.Name, FontWeight = FontWeights.SemiBold }, () => { });
-        Entry(menu, "Umbenennen …", () =>
+        Entry(menu, L.T("Umbenennen …", "Rename …"), () =>
         {
-            if (NameDialog.Ask("Umbenennen", item.Name) is not { } name) return;
+            if (NameDialog.Ask(L.T("Umbenennen", "Rename"), item.Name) is not { } name) return;
             item.Name = name;
             s.Save();
         });
-        Entry(menu, "Nach vorne", () => Move(-1));
-        Entry(menu, "Nach hinten", () => Move(1));
+        Entry(menu, L.T("Nach vorne", "Move forward"), () => Move(-1));
+        Entry(menu, L.T("Nach hinten", "Move back"), () => Move(1));
         if (s.Groups.Count > 1)
         {
-            var other = new MenuItem { Header = "In Gruppe" };
+            var other = new MenuItem { Header = L.T("In Gruppe", "To group") };
             foreach (var target in s.Groups.Where(g => g != group))
                 Entry(other, new TextBlock { Text = target.Name }, () =>
                 {
@@ -285,7 +285,7 @@ public class LauncherWindow : WidgetWindow
                 });
             menu.Items.Add(other);
         }
-        Entry(menu, "Entfernen", () =>
+        Entry(menu, L.T("Entfernen", "Remove"), () =>
         {
             group.Items.Remove(item);
             s.Save();

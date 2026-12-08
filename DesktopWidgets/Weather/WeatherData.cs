@@ -109,10 +109,10 @@ public static class WeatherApi
         double? Value(string name) => Number(current.GetProperty(name));
         return new Air(Value("european_aqi"), Value("pm10"), Value("pm2_5"),
         [
-            ("Erle", Value("alder_pollen")),
-            ("Birke", Value("birch_pollen")),
-            ("Gräser", Value("grass_pollen")),
-            ("Beifuß", Value("mugwort_pollen")),
+            (L.T("Erle", "Alder"), Value("alder_pollen")),
+            (L.T("Birke", "Birch"), Value("birch_pollen")),
+            (L.T("Gräser", "Grass"), Value("grass_pollen")),
+            (L.T("Beifuß", "Mugwort"), Value("mugwort_pollen")),
             ("Ragweed", Value("ragweed_pollen")),
         ]);
     }

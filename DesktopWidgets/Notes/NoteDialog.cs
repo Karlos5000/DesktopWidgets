@@ -23,9 +23,9 @@ public sealed class NoteDialog : Window
         VerticalContentAlignment = VerticalAlignment.Top,
     };
     private readonly TextBlock _status = new() { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-    private readonly Button _save = new() { Content = "Speichern", Padding = new Thickness(16, 4, 16, 4), Margin = new Thickness(8, 0, 0, 0) };
-    private readonly Button _reload = new() { Content = "Neu laden", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed };
-    private readonly Button _delete = new() { Content = "Löschen", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly Button _save = new() { Content = L.T("Speichern", "Save"), Padding = new Thickness(16, 4, 16, 4), Margin = new Thickness(8, 0, 0, 0) };
+    private readonly Button _reload = new() { Content = L.T("Neu laden", "Reload"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed };
+    private readonly Button _delete = new() { Content = L.T("Löschen", "Delete"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed };
     private readonly Action _saved;
     private Note? _note; // null = new
     private string _loadedTitle = "", _loadedText = "";
@@ -39,7 +39,7 @@ public sealed class NoteDialog : Window
 #pragma warning disable WPF0001
         ThemeMode = ThemeMode.System;
 #pragma warning restore WPF0001
-        Title = note is null ? "Neue Notiz" : "Notiz";
+        Title = note is null ? L.T("Neue Notiz", "New note") : L.T("Notiz", "Note");
         Width = 560;
         Height = 520;
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
@@ -55,15 +55,15 @@ public sealed class NoteDialog : Window
             panel.Children.Add(caption);
             panel.Children.Add(control);
         }
-        Top("Titel", _title);
+        Top(L.T("Titel", "Title"), _title);
         if (note is null)
         {
             _category.ItemsSource = categories.Where(c => c != "").Distinct().Order().ToList();
-            Top("Kategorie (leer = ohne)", _category);
+            Top(L.T("Kategorie (leer = ohne)", "Category (empty = none)"), _category);
         }
 
-        var copy = new Button { Content = "Kopieren", Padding = new Thickness(12, 4, 12, 4), ToolTip = "Markierten Text, sonst alles" };
-        var close = new Button { Content = "Schließen", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
+        var copy = new Button { Content = L.T("Kopieren", "Copy"), Padding = new Thickness(12, 4, 12, 4), ToolTip = L.T("Markierten Text, sonst alles", "The selected text, otherwise everything") };
+        var close = new Button { Content = L.T("Schließen", "Close"), Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var button in new[] { copy, _delete, _reload, _save, close }) buttons.Children.Add(button);
         var bottom = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
@@ -83,7 +83,7 @@ public sealed class NoteDialog : Window
         _delete.Click += async (_, _) => await DeleteAsync();
         _reload.Click += async (_, _) =>
         {
-            if (!Changed || Ask("Eigene Änderungen verwerfen und neu laden?")) await LoadAsync();
+            if (!Changed || Ask(L.T("Eigene Änderungen verwerfen und neu laden?", "Discard your changes and reload?"))) await LoadAsync();
         };
         Closing += OnClosing;
         Loaded += async (_, _) =>
@@ -108,7 +108,7 @@ public sealed class NoteDialog : Window
     {
         // Nothing can be typed or saved before the text is there.
         _title.IsEnabled = _text.IsEnabled = _save.IsEnabled = false;
-        _status.Text = "Laden …";
+        _status.Text = L.T("Laden …", "Loading …");
         try
         {
             var (note, content) = await NextcloudAccount.Client.GetNoteAsync(_note!.Id);
@@ -120,11 +120,11 @@ public sealed class NoteDialog : Window
             _save.IsEnabled = !note.ReadOnly;
             _delete.Visibility = note.ReadOnly ? Visibility.Collapsed : Visibility.Visible;
             _reload.Visibility = Visibility.Collapsed;
-            _status.Text = note.ReadOnly ? "Nur lesen" : "";
+            _status.Text = note.ReadOnly ? L.T("Nur lesen", "Read only") : "";
         }
         catch (Exception e)
         {
-            _status.Text = $"Nicht geladen: {NextcloudAccount.Explain(e)}";
+            _status.Text = L.T($"Nicht geladen: {NextcloudAccount.Explain(e)}", $"Not loaded: {NextcloudAccount.Explain(e)}");
             _reload.Visibility = Visibility.Visible;
         }
     }
@@ -136,10 +136,10 @@ public sealed class NoteDialog : Window
         // New lines typed here are Windows ones; a note without them stays that way.
         var content = _loadedText.Contains("\r\n") ? text : text.Replace("\r\n", "\n");
         if (title == "")
-            title = content.Split('\n').Select(l => l.Trim().TrimStart('#').Trim()).FirstOrDefault(l => l != "") ?? "Neue Notiz";
+            title = content.Split('\n').Select(l => l.Trim().TrimStart('#').Trim()).FirstOrDefault(l => l != "") ?? L.T("Neue Notiz", "New note");
 
         _save.IsEnabled = false;
-        _status.Text = "Speichern …";
+        _status.Text = L.T("Speichern …", "Saving …");
         try
         {
             _note = _note is null
@@ -150,17 +150,17 @@ public sealed class NoteDialog : Window
             _loadedText = text;
             _category.IsEnabled = false;
             _delete.Visibility = Visibility.Visible;
-            _status.Text = $"Gespeichert {DateTime.Now:HH:mm}";
+            _status.Text = L.T($"Gespeichert {DateTime.Now:HH:mm}", $"Saved {DateTime.Now:HH:mm}");
         }
         catch (HttpRequestException e) when (e.StatusCode == HttpStatusCode.PreconditionFailed)
         {
-            _status.Text = "Inzwischen woanders geändert. Text kopieren, dann neu laden.";
+            _status.Text = L.T("Inzwischen woanders geändert. Text kopieren, dann neu laden.", "Changed elsewhere meanwhile. Copy your text, then reload.");
             _reload.Visibility = Visibility.Visible;
         }
         catch (Exception e)
         {
             // Stays open, so nothing typed is lost.
-            _status.Text = $"Nicht gespeichert: {NextcloudAccount.Explain(e)}";
+            _status.Text = L.T($"Nicht gespeichert: {NextcloudAccount.Explain(e)}", $"Not saved: {NextcloudAccount.Explain(e)}");
         }
         _save.IsEnabled = true;
     }
@@ -168,12 +168,12 @@ public sealed class NoteDialog : Window
     private async Task DeleteAsync()
     {
         // "No" is preselected, so a stray Enter deletes nothing.
-        if (MessageBox.Show(this, $"Notiz \"{_note!.Title}\" aus Nextcloud löschen?", "Notiz löschen",
+        if (MessageBox.Show(this, L.T($"Notiz \"{_note!.Title}\" aus Nextcloud löschen?", $"Delete note \"{_note!.Title}\" from Nextcloud?"), L.T("Notiz löschen", "Delete note"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
             return;
 
         _delete.IsEnabled = _save.IsEnabled = false;
-        _status.Text = "Löschen …";
+        _status.Text = L.T("Löschen …", "Deleting …");
         try
         {
             await NextcloudAccount.Client.DeleteNoteAsync(_note.Id);
@@ -184,7 +184,7 @@ public sealed class NoteDialog : Window
         }
         catch (Exception e)
         {
-            _status.Text = $"Nicht gelöscht: {NextcloudAccount.Explain(e)}";
+            _status.Text = L.T($"Nicht gelöscht: {NextcloudAccount.Explain(e)}", $"Not deleted: {NextcloudAccount.Explain(e)}");
             _delete.IsEnabled = _save.IsEnabled = true;
         }
     }
@@ -196,19 +196,19 @@ public sealed class NoteDialog : Window
         try
         {
             Clipboard.SetText(text);
-            _status.Text = "Kopiert";
+            _status.Text = L.T("Kopiert", "Copied");
         }
         catch (System.Runtime.InteropServices.COMException)
         {
-            _status.Text = "Zwischenablage gerade belegt, bitte nochmal.";
+            _status.Text = L.T("Zwischenablage gerade belegt, bitte nochmal.", "Clipboard is busy, please try again.");
         }
     }
 
     private bool Ask(string question) =>
-        MessageBox.Show(this, question, "Notiz", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+        MessageBox.Show(this, question, L.T("Notiz", "Note"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
     private void OnClosing(object? sender, CancelEventArgs e)
     {
-        if (Changed && !Ask("Änderungen nicht gespeichert. Verwerfen?")) e.Cancel = true;
+        if (Changed && !Ask(L.T("Änderungen nicht gespeichert. Verwerfen?", "Changes not saved. Discard them?"))) e.Cancel = true;
     }
 }

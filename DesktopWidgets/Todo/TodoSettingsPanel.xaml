@@ -1,6 +1,6 @@
 <UserControl x:Class="DesktopWidgets.Todos.TodoSettingsPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:DesktopWidgets">
     <Grid Margin="14">
         <Grid.ColumnDefinitions>
             <ColumnDefinition/>
@@ -9,33 +9,33 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel>
-            <TextBlock Text="Ausrichtung" Margin="0,0,0,4"/>
+            <TextBlock Text="{l:Tr 'Ausrichtung', 'Orientation'}" Margin="0,0,0,4"/>
             <ComboBox x:Name="LayoutBox"/>
             <TextBlock Text="Look" Margin="0,12,0,4"/>
             <ComboBox x:Name="LookBox"/>
-            <TextBlock Text="Erinnerung am Fälligkeitstag" Margin="0,12,0,4"/>
+            <TextBlock Text="{l:Tr 'Erinnerung am Fälligkeitstag', 'Reminder on the due day'}" Margin="0,12,0,4"/>
             <ComboBox x:Name="ReminderBox"/>
 
             <TextBlock x:Name="HeightLabel" Margin="0,12,0,4"/>
             <Slider x:Name="HeightSlider" Minimum="220" Maximum="1100" TickFrequency="10" IsSnapToTickEnabled="True"/>
 
-            <TextBlock Text="Eigene Listen (nur auf diesem PC)" FontWeight="SemiBold" Margin="0,18,0,6"/>
+            <TextBlock Text="{l:Tr 'Eigene Listen (nur auf diesem PC)', 'Own lists (only on this PC)'}" FontWeight="SemiBold" Margin="0,18,0,6"/>
             <DockPanel>
-                <Button x:Name="AddListButton" DockPanel.Dock="Right" Content="Hinzufügen" Padding="10,2" Margin="6,0,0,0"/>
+                <Button x:Name="AddListButton" DockPanel.Dock="Right" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2" Margin="6,0,0,0"/>
                 <TextBox x:Name="ListNameBox"/>
             </DockPanel>
             <ListBox x:Name="ListsBox" Height="80" Margin="0,6,0,0"/>
-            <Button x:Name="RemoveListButton" Content="Entfernen" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+            <Button x:Name="RemoveListButton" Content="{l:Tr 'Entfernen', 'Remove'}" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
         </StackPanel>
 
         <StackPanel Grid.Column="2">
-            <TextBlock Text="Angezeigte Listen" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="{l:Tr 'Angezeigte Listen', 'Lists shown'}" FontWeight="SemiBold" Margin="0,0,0,6"/>
             <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="ShownLists"/>
             </ScrollViewer>
             <TextBlock x:Name="StatusText" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
             <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Text="Listen aus Google Tasks, Microsoft To Do und Nextcloud kommen über den Tab 'Konten'; neue Listen legst du dort bzw. am Handy an."/>
+                       Text="{l:Tr 'Listen aus Google Tasks, Microsoft To Do und Nextcloud kommen über den Tab \'Konten\'; neue Listen legst du dort bzw. am Handy an.', 'Lists from Google Tasks, Microsoft To Do and Nextcloud come via the \'Accounts\' tab; create new lists there or on your phone.'}"/>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -69,7 +69,7 @@ public static class Alerts
         if (_timerEnd is { } end && DateTime.UtcNow >= end)
         {
             ResetTimer();
-            Ring("Timer abgelaufen");
+            Ring(L.T("Timer abgelaufen", "Timer finished"));
         }
         if (_snoozed is { } snooze && now >= snooze.At)
         {
@@ -86,7 +86,7 @@ public static class Alerts
             // Passed since the last check. After a long sleep only recent alarms still ring.
             if (_checked < due && due <= now && now - due < TimeSpan.FromMinutes(10))
             {
-                Ring($"Wecker {alarm.Time}", radio: alarm.Radio);
+                Ring(L.T($"Wecker {alarm.Time}", $"Alarm {alarm.Time}"), radio: alarm.Radio);
                 if (!alarm.Daily)
                 {
                     alarm.Enabled = false;
@@ -121,8 +121,8 @@ public static class Alerts
         var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media", soundName);
         var sound = File.Exists(file) ? new SoundPlayer(file) : null;
 
-        var stop = new Button { Content = "Stopp", Padding = new Thickness(24, 6, 24, 6), Margin = new Thickness(6), IsDefault = true };
-        var later = new Button { Content = "5 Minuten später", Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(6) };
+        var stop = new Button { Content = L.T("Stopp", "Stop"), Padding = new Thickness(24, 6, 24, 6), Margin = new Thickness(6), IsDefault = true };
+        var later = new Button { Content = L.T("5 Minuten später", "Snooze 5 minutes"), Padding = new Thickness(12, 6, 12, 6), Margin = new Thickness(6) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
         buttons.Children.Add(stop);
         buttons.Children.Add(later);
@@ -201,7 +201,7 @@ public static class Alerts
             if (player.State != RadioState.Failed) return;
             // No internet or station gone: never oversleep, ring the usual way.
             rise.Stop();
-            song.Text = $"{radio.Name} nicht erreichbar";
+            song.Text = L.T($"{radio.Name} nicht erreichbar", $"{radio.Name} not reachable");
             timeout.Stop();
             timeout.Interval = TimeSpan.FromMinutes(2);
             timeout.Start();

@@ -54,10 +54,10 @@ public static class NextcloudAccount
     // What went wrong, in words.
     public static string Explain(Exception e) => e switch
     {
-        HttpRequestException { InnerException: AuthenticationException } => "Zertifikat nicht vertrauenswürdig.",
-        HttpRequestException { StatusCode: null } => "Server nicht erreichbar.",
-        TaskCanceledException => "Server antwortet nicht.",
-        System.Xml.XmlException => "Das ist keine Nextcloud-Antwort. Adresse prüfen.",
+        HttpRequestException { InnerException: AuthenticationException } => L.T("Zertifikat nicht vertrauenswürdig.", "Certificate is not trusted."),
+        HttpRequestException { StatusCode: null } => L.T("Server nicht erreichbar.", "Server not reachable."),
+        TaskCanceledException => L.T("Server antwortet nicht.", "Server does not answer."),
+        System.Xml.XmlException => L.T("Das ist keine Nextcloud-Antwort. Adresse prüfen.", "That is not a Nextcloud answer. Check the address."),
         _ => e.Message,
     };
 

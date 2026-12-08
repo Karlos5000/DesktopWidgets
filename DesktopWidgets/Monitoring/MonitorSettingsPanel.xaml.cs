@@ -12,9 +12,9 @@ public partial class MonitorSettingsPanel : UserControl
         InitializeComponent();
 
         // Index order matches the enums.
-        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
-        LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
-        CurveBox.ItemsSource = new[] { "Balken", "Verlaufskurve (1 Minute)" };
+        LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        CurveBox.ItemsSource = new[] { L.T("Balken", "Bars"), L.T("Verlaufskurve (1 Minute)", "Curves (1 minute)") };
         LayoutBox.SelectedIndex = (int)Settings.Layout;
         LookBox.SelectedIndex = (int)Settings.Look;
         CurveBox.SelectedIndex = Settings.Curves ? 1 : 0;

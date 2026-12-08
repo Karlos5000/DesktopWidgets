@@ -24,7 +24,7 @@ public sealed partial class Nextcloud
         }
         catch (HttpRequestException e) when (e.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
-            throw new HttpRequestException("Notizen-App nicht installiert.", e, e.StatusCode);
+            throw new HttpRequestException(L.T("Notizen-App nicht installiert.", "The Notes app is not installed."), e, e.StatusCode);
         }
     }
 

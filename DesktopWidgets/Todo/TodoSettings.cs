@@ -47,7 +47,7 @@ public class TodoSettings
     public string ReminderTime { get; set; } = "09:00"; // on the due day, empty = off
     public string LastList { get; set; } = ""; // TaskList.Key of the last new task
     public List<string> HiddenLists { get; set; } = []; // TaskList.Key
-    public List<LocalList> Lists { get; set; } = [new() { Id = "default", Name = "Persönlich" }];
+    public List<LocalList> Lists { get; set; } = [new() { Id = "default", Name = L.T("Persönlich", "Personal") }];
 
     public void Save()
     {

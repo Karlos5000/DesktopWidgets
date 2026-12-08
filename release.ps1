@@ -18,5 +18,5 @@ dotnet vpk pack --packId DesktopWidgets --packVersion $Version --packDir publish
 
 if ($Publish) {
     gh release create "v$Version" (Get-ChildItem releases -File).FullName --title "Desktop Widgets $Version" `
-        --notes "Neu installieren: DesktopWidgets-win-Setup.exe. Installierte Versionen: Tray-Menü, 'Nach Updates suchen'."
+        --notes "New install: DesktopWidgets-win-Setup.exe. Installed versions: tray menu, 'Check for updates'.`n`nNeu installieren: DesktopWidgets-win-Setup.exe. Installierte Versionen: Tray-Menü, 'Nach Updates suchen'."
 }

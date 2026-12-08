@@ -14,7 +14,7 @@ namespace DesktopWidgets.Agenda;
 public class CalendarWindow : WidgetWindow
 {
     private const int MaxAppointments = 30;
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+    private static readonly CultureInfo De = L.Culture;
 
     // Passed appointments disappear and "Heute" moves on.
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(1) };
@@ -30,7 +30,7 @@ public class CalendarWindow : WidgetWindow
     {
         Title = "Calendar";
 
-        var settings = new MenuItem { Header = "Einstellungen …" };
+        var settings = new MenuItem { Header = L.T("Einstellungen …", "Settings …") };
         settings.Click += (_, _) => SettingsWindow.Open(SettingsWindow.CalendarTab);
         ContextMenu!.Items.Insert(0, settings);
 
@@ -94,7 +94,7 @@ public class CalendarWindow : WidgetWindow
         if (s.ShowAppointments) blocks.Children.Add(AppointmentBlock());
         if (s.ShowBirthdays) blocks.Children.Add(BirthdayBlock());
         if (month is null && blocks.Children.Count == 0)
-            blocks.Children.Add(_cards.Tile(_cards.Text("Alles ausgeblendet.\nRechtsklick → Einstellungen", 13)));
+            blocks.Children.Add(_cards.Tile(_cards.Text(L.T("Alles ausgeblendet.\nRechtsklick → Einstellungen", "Everything is hidden.\nRight-click → Settings"), 13)));
         if (wide)
             foreach (Border tile in blocks.Children) tile.Width = 300;
 
@@ -106,7 +106,7 @@ public class CalendarWindow : WidgetWindow
             status.MaxWidth = 300; // a long message must not widen the widget
             // A click loads the accounts right away.
             var reload = Flat(status, () => _ = CalendarService.RefreshAsync());
-            reload.ToolTip = "Jetzt aktualisieren";
+            reload.ToolTip = L.T("Jetzt aktualisieren", "Refresh now");
             reload.Margin = new Thickness(6, 4, 6, 0);
             reload.HorizontalAlignment = HorizontalAlignment.Left;
             DockPanel.SetDock(reload, Dock.Bottom);
@@ -145,7 +145,7 @@ public class CalendarWindow : WidgetWindow
         header.Children.Add(Flat(first.ToString("MMMM yyyy", De), () => Turn(-_month)));
 
         var grid = new UniformGrid { Columns = 8, Margin = new Thickness(0, 4, 0, 0) };
-        foreach (var name in new[] { "KW", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So" })
+        foreach (var name in new[] { L.T("KW", "Wk"), "Mo", L.T("Di", "Tu"), L.T("Mi", "We"), L.T("Do", "Th"), "Fr", "Sa", L.T("So", "Su") })
             grid.Children.Add(_cards.Text(name, 10, muted: true, align: TextAlignment.Center));
 
         for (var day = monday; day < monday.AddDays(42); day = day.AddDays(1))
@@ -207,7 +207,7 @@ public class CalendarWindow : WidgetWindow
     {
         var s = CalendarSettings.Current;
         var rows = new StackPanel { Margin = new Thickness(0, 6, 0, 0) };
-        rows.Children.Add(Header(day.ToString("dddd, d. MMMM", De), day));
+        rows.Children.Add(Header(day.ToString(L.T("dddd, d. MMMM", "dddd, d MMMM"), De), day));
         if (HolidayOn(day) is { } holiday)
         {
             var row = Row("●", holiday, "");
@@ -216,12 +216,12 @@ public class CalendarWindow : WidgetWindow
         }
         if (s.ShowBirthdays)
             foreach (var b in BirthdaysFrom(day).Where(b => b.Date == day))
-                rows.Children.Add(Row("🎂", b.Name + (b.Age > 0 ? $" (wird {b.Age})" : ""), ""));
+                rows.Children.Add(Row("🎂", b.Name + (b.Age > 0 ? L.T($" (wird {b.Age})", $" (turns {b.Age})") : ""), ""));
         if (s.ShowAppointments)
             foreach (var a in AppointmentsOn(day).OrderByDescending(a => a.AllDay).ThenBy(a => a.Start))
-                rows.Children.Add(Row(a.AllDay ? "ganzt." : a.Start.ToString("HH:mm", De), a.Title, a.Location,
+                rows.Children.Add(Row(a.AllDay ? L.T("ganzt.", "all day") : a.Start.ToString("HH:mm", De), a.Title, a.Location,
                     a.Id == "" ? null : a));
-        if (rows.Children.Count == 1) rows.Children.Add(_cards.Text("Nichts eingetragen", 12, muted: true));
+        if (rows.Children.Count == 1) rows.Children.Add(_cards.Text(L.T("Nichts eingetragen", "Nothing entered"), 12, muted: true));
         return rows;
     }
 
@@ -229,7 +229,7 @@ public class CalendarWindow : WidgetWindow
     private DockPanel Header(string text, DateTime day)
     {
         var header = new DockPanel();
-        var add = Flat("+ Termin", () => EventDialog.Open(day));
+        var add = Flat(L.T("+ Termin", "+ Event"), () => EventDialog.Open(day));
         add.FontSize = 11;
         add.Padding = new Thickness(0);
         add.BorderBrush = _cards.Theme.Muted;
@@ -267,8 +267,8 @@ public class CalendarWindow : WidgetWindow
 
     private static async Task DeleteAsync(Appointment a)
     {
-        var where = a.Source switch { "google" => "aus Google Kalender", "outlook" => "aus Outlook", _ => "auf diesem PC" };
-        if (MessageBox.Show($"\"{a.Title}\" {where} löschen?\nBei Serien nur diesen einen Termin.", "Termin löschen",
+        var where = a.Source switch { "google" => L.T("aus Google Kalender", "from Google Calendar"), "outlook" => L.T("aus Outlook", "from Outlook"), _ => L.T("auf diesem PC", "from this PC") };
+        if (MessageBox.Show(L.T($"\"{a.Title}\" {where} löschen?\nBei Serien nur diesen einen Termin.", $"Delete \"{a.Title}\" {where}?\nFor a series only this one event."), L.T("Termin löschen", "Delete event"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
         try
@@ -277,7 +277,7 @@ public class CalendarWindow : WidgetWindow
         }
         catch (Exception e)
         {
-            MessageBox.Show($"Nicht gelöscht: {e.Message}", "Termin löschen");
+            MessageBox.Show(L.T($"Nicht gelöscht: {e.Message}", $"Not deleted: {e.Message}"), L.T("Termin löschen", "Delete event"));
         }
     }
 
@@ -290,23 +290,23 @@ public class CalendarWindow : WidgetWindow
             .ToList();
 
         var rows = new StackPanel();
-        rows.Children.Add(Header("Termine", now.Date));
-        if (upcoming.Count == 0 && !CalendarService.Status.StartsWith("Nicht"))
-            rows.Children.Add(_cards.Text($"Keine Termine in den nächsten {s.Days} Tagen", 13));
+        rows.Children.Add(Header(L.T("Termine", "Events"), now.Date));
+        if (upcoming.Count == 0 && !CalendarService.Status.StartsWith(L.T("Nicht", "Not")))
+            rows.Children.Add(_cards.Text(L.T($"Keine Termine in den nächsten {s.Days} Tagen", $"No events in the next {s.Days} days"), 13));
 
         // A running multi-day appointment is listed under today.
         foreach (var day in upcoming.Take(MaxAppointments).GroupBy(a => a.Start < now.Date ? now.Date : a.Start.Date))
         {
-            var title = _cards.Text(day.Key == now.Date ? "Heute"
-                : day.Key == now.Date.AddDays(1) ? "Morgen"
-                : day.Key.ToString("dddd, d. MMM", De), 11, muted: true);
+            var title = _cards.Text(day.Key == now.Date ? L.T("Heute", "Today")
+                : day.Key == now.Date.AddDays(1) ? L.T("Morgen", "Tomorrow")
+                : day.Key.ToString(L.T("dddd, d. MMM", "dddd, d MMM"), De), 11, muted: true);
             title.Margin = new Thickness(0, 7, 0, 0);
             rows.Children.Add(title);
             foreach (var a in day.OrderByDescending(a => a.AllDay).ThenBy(a => a.Start))
-                rows.Children.Add(Row(a.AllDay ? "ganzt." : a.Start.ToString("HH:mm", De), a.Title, a.Location));
+                rows.Children.Add(Row(a.AllDay ? L.T("ganzt.", "all day") : a.Start.ToString("HH:mm", De), a.Title, a.Location));
         }
         if (upcoming.Count > MaxAppointments)
-            rows.Children.Add(_cards.Text($"+ {upcoming.Count - MaxAppointments} weitere", 10, muted: true));
+            rows.Children.Add(_cards.Text(L.T($"+ {upcoming.Count - MaxAppointments} weitere", $"+ {upcoming.Count - MaxAppointments} more"), 10, muted: true));
         return _cards.Tile(rows);
     }
 
@@ -318,21 +318,21 @@ public class CalendarWindow : WidgetWindow
         var inMonth = BirthdaysFrom(first).Where(b => b.Date < first.AddMonths(1)).ToList();
 
         var rows = new StackPanel();
-        rows.Children.Add(_cards.Text($"Geburtstage im {first.ToString("MMMM", De)}", 11, muted: true));
-        if (inMonth.Count == 0) rows.Children.Add(_cards.Text("Keine in diesem Monat", 13));
+        rows.Children.Add(_cards.Text(L.T("Geburtstage im ", "Birthdays in ") + first.ToString("MMMM", De), 11, muted: true));
+        if (inMonth.Count == 0) rows.Children.Add(_cards.Text(L.T("Keine in diesem Monat", "None this month"), 13));
 
         foreach (var (date, name, age) in inMonth)
         {
             var days = (date - today).Days;
             var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
-            var when = _cards.Text(days < 0 ? "vorbei" : days == 0 ? "heute!" : days == 1 ? "morgen" : $"in {days} Tagen", 12,
+            var when = _cards.Text(days < 0 ? L.T("vorbei", "passed") : days == 0 ? L.T("heute!", "today!") : days == 1 ? L.T("morgen", "tomorrow") : L.T($"in {days} Tagen", $"in {days} days"), 12,
                 muted: days is < 0 or > 1, align: TextAlignment.Right);
             DockPanel.SetDock(when, Dock.Right);
             row.Children.Add(when);
 
             var who = new StackPanel();
             who.Children.Add(_cards.Text(name, days == 0 ? 16 : 13));
-            who.Children.Add(_cards.Text(date.ToString("d. MMMM", De) + (age > 0 ? $" · {(days < 0 ? "wurde" : "wird")} {age}" : ""), 11, muted: true));
+            who.Children.Add(_cards.Text(date.ToString(L.T("d. MMMM", "d MMMM"), De) + (age > 0 ? $" · {(days < 0 ? L.T("wurde", "turned") : L.T("wird", "turns"))} {age}" : ""), 11, muted: true));
             row.Children.Add(who);
             rows.Children.Add(row);
         }

@@ -33,7 +33,7 @@ public static class RadioDirectory
         // HLS stations announce no song titles: after the others, and marked.
         .OrderBy(s => s.Hls)
         .Select(s => new RadioStation(s.Name, s.Url,
-            string.Join(" · ", new[] { s.Codec, s.Rate > 0 ? $"{s.Rate} kbit" : "", s.Country, s.Hls ? "ohne Titel" : "" }.Where(t => t != ""))))
+            string.Join(" · ", new[] { s.Codec, s.Rate > 0 ? $"{s.Rate} kbit" : "", s.Country, s.Hls ? L.T("ohne Titel", "no titles") : "" }.Where(t => t != ""))))
         .DistinctBy(s => s.Url)
         .ToList();
 

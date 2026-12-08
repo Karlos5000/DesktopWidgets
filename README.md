@@ -1,57 +1,68 @@
 # Desktop Widgets
 
-Sparsame Desktop-Widgets für Windows 11 (C#, WPF): Uhr, Wetterstation, Kalender, Aufgaben, Notizen, Musik, Schnellstarter und System-Monitor.
+**English** · [Deutsch](README.de.md)
 
-## Installieren
+Lightweight desktop widgets for Windows 11 (C#, WPF): clock, weather station, calendar, tasks, notes, music, launcher and system monitor.
+The interface is available in English and German.
 
-`DesktopWidgets-win-Setup.exe` aus dem [neuesten Release](https://github.com/Karlos5000/DesktopWidgets/releases/latest) laden und starten.
-Die Setup-Datei ist nicht signiert, daher kann Windows SmartScreen warnen ("Weitere Informationen" → "Trotzdem ausführen").
-Fehlt die .NET 10 Desktop Runtime, installiert das Setup sie mit.
+![All widgets](docs/widgets.png)
 
-## Funktionen
+![Horizontal weather station and launcher bar](docs/horizontal.png)
 
-- **Uhr:** horizontal oder vertikal, Sekunden, Weltzeit, Countdown (Weihnachten/Silvester), Stoppuhr, Timer, Wecker, Kalenderwoche und österreichische Feiertage
-- **Wetter:** 1–14 Tage, horizontal oder vertikal, Messwerte von Wetterstationen, Sonne/UV, Mondphase, Luft/Pollen, amtliche Warnungen (Österreich, Deutschland)
-- **Kalender:** Monatsansicht (Sonn- und österreichische Feiertage markiert), Termine anlegen und löschen (Google Kalender, Outlook.com oder nur auf diesem PC) mit Erinnerung, Geburtstage; jeder Block ausblendbar, horizontal oder vertikal
-- **Aufgaben:** mehrere Listen (Google Tasks, Microsoft To Do, Nextcloud oder nur auf diesem PC), abhaken, Fälligkeit, Erinnerung am Fälligkeitstag
-- **Notizen:** die Titel aus der Nextcloud-App "Notizen" nach Kategorie; öffnen, ändern, kopieren, neu anlegen, löschen (mit Rückfrage)
-- **Musik:** zeigt und steuert, was in Spotify, Browser oder anderen Playern läuft; Radiosender suchen (radio-browser.info) oder eigene Stream-Adresse, als Favorit abspielen, mit Anzeige des laufenden Titels (wenn der Sender ihn mitschickt)
-- **Radiowecker:** jeder Wecker der Uhr kann statt des Wecktons einen Radio-Favoriten spielen, langsam lauter; ist der Sender nicht erreichbar, klingelt der normale Weckton. Für den Standby stellen Wecker einen Aktivierungszeitgeber (Windows muss ihn erlauben)
-- **Schnellstarter:** Symbole für Programme, Ordner, Dateien und Webseiten; Gruppen, Anzahl nebeneinander einstellbar, Hineinziehen ins Widget
-- **System-Monitor:** CPU, RAM, Grafikkarten, Netzwerk, Laufwerke und die Programme mit der meisten Last; Balken oder Verlaufskurve
-- Kalender, Aufgaben, Notizen, Musik und Schnellstarter behalten eine einstellbare Höhe (Inhalt scrollt), damit sich Widgets bündig anreihen lassen
-- Looks "Modern" und "LCD", einstellbarer Live-Blur, Größe je Widget 50–150 %, Positionen fixierbar
-- Tray-Menü: Widgets ein/aus, Autostart, Updates
+## Install
 
-Einstellungen und Positionen liegen in `%APPDATA%\DesktopWidgets`.
+Download `DesktopWidgets-win-Setup.exe` from the [latest release](https://github.com/Karlos5000/DesktopWidgets/releases/latest) and run it.
+The setup is not signed, so Windows SmartScreen may warn you ("More info" → "Run anyway").
+If the .NET 10 Desktop Runtime is missing, the setup installs it too.
 
-## Konten (freiwillig)
+All widgets live in one tray icon. Right-click it to switch widgets on and off, right-click a widget for its settings.
 
-Für Google oder Outlook braucht die App eine eigene App-Registrierung (kostenlos), die unter Einstellungen → Konten eingetragen wird:
+## Features
 
-- **Google:** in der [Cloud Console](https://console.cloud.google.com) ein Projekt anlegen, "Google Calendar API" und "Google Tasks API" aktivieren, OAuth-Client vom Typ "Desktop-App" erstellen. Client-ID und Client-Schlüssel eintragen.
-- **Outlook (privates Microsoft-Konto):** im [Azure-Portal](https://portal.azure.com) eine App für persönliche Konten registrieren, Plattform "Mobil- und Desktopanwendungen" mit `http://localhost`. Nur die Anwendungs-ID eintragen.
-- **Nextcloud (Aufgaben und Notizen):** unter Nextcloud → Einstellungen → Sicherheit ein App-Passwort erzeugen und mit Server-Adresse und Benutzername eintragen. Keine App-Registrierung nötig. Boards der Deck-App erscheinen als Aufgabenliste; neue Karten kommen in die erste Spalte.
+- **Clock:** horizontal or vertical, seconds, world time, countdown (Christmas, New Year), stopwatch, timer, alarms, week number and Austrian public holidays
+- **Weather:** 1–14 days, horizontal or vertical, measurements from weather stations, sun and UV, moon phase, air and pollen, official warnings (Austria, Germany)
+- **Calendar:** month view (Sundays and Austrian holidays marked), create and delete events (Google Calendar, Outlook.com or only on this PC) with reminders, birthdays; every block can be hidden
+- **Tasks:** several lists (Google Tasks, Microsoft To Do, Nextcloud or only on this PC), tick off, due dates, reminder on the due day
+- **Notes:** the titles from the Nextcloud "Notes" app by category; open, change, copy, create and delete (with confirmation)
+- **Music:** shows and controls what plays in Spotify, the browser or other players; search internet radio stations (radio-browser.info) or add your own stream address, with the current song title if the station sends it
+- **Radio alarm:** every alarm can play a favourite station instead of the alarm sound, slowly getting louder; if the station is not reachable, the normal sound rings. Alarms set a wake timer for standby (Windows has to allow it)
+- **Launcher:** icons for programs, folders, files and web pages; groups, adjustable size, drag and drop onto the widget; can be used as a thin bar
+- **System monitor:** CPU, RAM, graphics cards with video memory, network, drives and the programs with the most load; bars or curves
+- Looks "Modern" and "LCD", adjustable live blur, size of each widget 50–150 %, positions can be locked
+- Calendar, tasks, notes, music and launcher keep an adjustable height (the content scrolls), so widgets line up neatly
+- Language: English or German, switch under Settings → General (the first start follows the Windows language)
 
-Welche Kalender eines Kontos angezeigt werden, ist dort abwählbar. Angemeldet wird im Browser. Die Anmeldung wird für den Windows-Benutzer verschlüsselt gespeichert.
+![Settings](docs/settings.png)
 
-## Bauen
+Settings and positions are stored in `%APPDATA%\DesktopWidgets`.
+
+## Accounts (optional)
+
+For Google or Outlook the app needs your own app registration (free), entered under Settings → Accounts:
+
+- **Google:** create a project in the [Cloud Console](https://console.cloud.google.com), enable "Google Calendar API" and "Google Tasks API", create an OAuth client of type "Desktop app". Enter client ID and client secret.
+- **Outlook (personal Microsoft account):** register an app for personal accounts in the [Azure portal](https://portal.azure.com), platform "Mobile and desktop applications" with `http://localhost`. Enter only the application ID.
+- **Nextcloud (tasks and notes):** create an app password under Nextcloud → Settings → Security and enter it with server address and user name. No app registration needed. Boards of the Deck app appear as task lists; new cards go into the first column.
+
+You can choose which calendars of an account are shown. Sign-in happens in the browser. The sign-in is stored encrypted for your Windows user.
+
+## Build
 
 ```powershell
 dotnet build DesktopWidgets -c Release
 ```
 
-Installer bauen und als GitHub-Release veröffentlichen:
+Build the installer and publish it as a GitHub release:
 
 ```powershell
 .\release.ps1 -Version 1.0.1 -Publish
 ```
 
-## Datenquellen
+## Data sources
 
 [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [GeoSphere Austria](https://data.hub.geosphere.at) (CC BY 4.0),
-Deutscher Wetterdienst via [Bright Sky](https://brightsky.dev), Warnungen: GeoSphere Austria und DWD, METAR von [aviationweather.gov](https://aviationweather.gov).
+German Weather Service via [Bright Sky](https://brightsky.dev), warnings: GeoSphere Austria and DWD, METAR from [aviationweather.gov](https://aviationweather.gov).
 
-## Lizenz
+## License
 
 [MIT](LICENSE)

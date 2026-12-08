@@ -23,7 +23,9 @@ public static class CalendarService
     private static readonly Regex WeekNumber = new(@"^(Kalenderwoche|KW) ?\d{1,2}( \d{4})?$");
     // Other names that holiday calendars use for Austrian holidays.
     private static readonly string[] HolidayNames =
-        ["Neujahrstag", "Tag der Arbeit", "Maria Empfängnis", "Weihnachten", "Stephanstag"];
+        ["Neujahrstag", "Tag der Arbeit", "Maria Empfängnis", "Weihnachten", "Stephanstag",
+         "Neujahr", "Heilige Drei Könige", "Ostermontag", "Staatsfeiertag", "Christi Himmelfahrt", "Pfingstmontag",
+         "Fronleichnam", "Mariä Himmelfahrt", "Nationalfeiertag", "Allerheiligen", "Mariä Empfängnis", "Christtag", "Stefanitag"];
     private static DateTime _fetched;
     private static Task _running = Task.CompletedTask;
 
@@ -116,7 +118,7 @@ public static class CalendarService
             }
             catch (UnauthorizedAccessException)
             {
-                failed.Add($"{service} (neu anmelden)");
+                failed.Add(L.T($"{service} (neu anmelden)", $"{service} (sign in again)"));
             }
             catch (Exception)
             {
@@ -126,8 +128,8 @@ public static class CalendarService
             }
         }
         Status = connected == 0 ? ""
-            : failed.Count > 0 ? $"Nicht geladen: {string.Join(", ", failed)} ({DateTime.Now:HH:mm})"
-            : $"Stand {DateTime.Now:HH:mm}";
+            : failed.Count > 0 ? L.T($"Nicht geladen: {string.Join(", ", failed)} ({DateTime.Now:HH:mm})", $"Not loaded: {string.Join(", ", failed)} ({DateTime.Now:HH:mm})")
+            : L.T($"Stand {DateTime.Now:HH:mm}", $"Updated {DateTime.Now:HH:mm}");
         Merge();
         Remind();
     }
@@ -152,7 +154,7 @@ public static class CalendarService
     private static bool IsHoliday(Appointment a) =>
         a.AllDay && a.Source != "local"
         && Dates.Holidays(a.Start.Year).FirstOrDefault(h => h.Date == a.Start).Name is { } name
-        && (a.Title == name || a.Location == "Österreich" || HolidayNames.Contains(a.Title));
+        && (a.Title == name || a.Location == "Österreich" || a.Location == "Austria" || HolidayNames.Contains(a.Title));
 
     private static void Remind()
     {

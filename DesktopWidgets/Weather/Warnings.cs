@@ -9,7 +9,7 @@ public record Warning(int Level, string Title, string Text, DateTime Start, Date
 // Austria: GeoSphere Austria. Germany: DWD via Bright Sky. Other countries have no source here.
 public static class Warnings
 {
-    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+    private static readonly CultureInfo De = L.Culture;
 
     public static bool Supported(string country) => country is "AT" or "DE";
 
@@ -17,7 +17,7 @@ public static class Warnings
     public static Task<List<Warning>?> GetAsync(string country, double lat, double lon) => country switch
     {
         "AT" => WeatherApi.GetAsync(FormattableString.Invariant(
-            $"https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon={lon}&lat={lat}&lang=de"), ParseGeoSphere),
+            $"https://warnungen.zamg.at/wsapp/api/getWarningsForCoords?lon={lon}&lat={lat}&lang={L.T("de", "en")}"), ParseGeoSphere),
         "DE" => WeatherApi.GetAsync(FormattableString.Invariant(
             $"https://api.brightsky.dev/alerts?lat={lat}&lon={lon}"), ParseDwd),
         _ => Task.FromResult<List<Warning>?>([]),
@@ -33,7 +33,7 @@ public static class Warnings
                 long.Parse(raw.GetProperty(name).ToString(), CultureInfo.InvariantCulture)).LocalDateTime;
             // "Gelbe Glatteiswarnung von Di, 08.12.2026 11:00 bis ..."
             return new Warning(int.Parse(raw.GetProperty("wlevel").ToString(), CultureInfo.InvariantCulture),
-                p.GetProperty("text").GetString()!.Split(" von ")[0],
+                p.GetProperty("text").GetString()!.Split(L.T(" von ", " from "))[0],
                 Optional(p, "meteotext"), Time("start"), Time("end"));
         })
         .ToList();
@@ -48,8 +48,8 @@ public static class Warnings
                 : null;
             var level = Optional(a, "severity") switch { "extreme" => 4, "severe" => 3, "moderate" => 2, _ => 1 };
             // The event comes in capitals, e.g. "SCHWERE STURMBÖEN".
-            var title = De.TextInfo.ToTitleCase(Optional(a, "event_de").ToLower(De));
-            return new Warning(level, title, Optional(a, "description_de"),
+            var title = De.TextInfo.ToTitleCase(Optional(a, L.T("event_de", "event_en")).ToLower(De));
+            return new Warning(level, title, Optional(a, L.T("description_de", "description_en")),
                 Time("onset") ?? DateTime.Now, Time("expires") ?? DateTime.MaxValue);
         })
         .ToList();
