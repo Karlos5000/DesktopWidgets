@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
+using DesktopWidgets.Clocks;
 
 namespace DesktopWidgets.Weather;
 
@@ -64,6 +65,22 @@ public partial class SettingsWindow : Window
         BlurSlider.ValueChanged += (_, _) => SetAppearance();
         TintSlider.ValueChanged += (_, _) => SetAppearance();
 
+        ClockSizeSlider.Value = ClockSettings.Current.Size;
+        WeatherSizeSlider.Value = settings.Size;
+        ShowSizes();
+        ClockSizeSlider.ValueChanged += (_, _) =>
+        {
+            ClockSettings.Current.Size = (int)ClockSizeSlider.Value;
+            ClockSettings.Current.Save();
+            ShowSizes();
+        };
+        WeatherSizeSlider.ValueChanged += (_, _) =>
+        {
+            StationSettings.Current.Size = (int)WeatherSizeSlider.Value;
+            StationSettings.Current.Save();
+            ShowSizes();
+        };
+
         AutostartBox.IsChecked = Autostart.Enabled;
         AutostartBox.Click += (_, _) => Autostart.Enabled = AutostartBox.IsChecked == true;
         UpdateButton.Click += async (_, _) => await Updates.CheckAsync();
@@ -86,6 +103,12 @@ public partial class SettingsWindow : Window
 
         ShowPlace();
         Loaded += async (_, _) => await LoadStationsAsync();
+    }
+
+    private void ShowSizes()
+    {
+        ClockSizeLabel.Text = $"Uhr: {ClockSettings.Current.Size} %";
+        WeatherSizeLabel.Text = $"Wetter: {StationSettings.Current.Size} %";
     }
 
     private void SetAppearance()

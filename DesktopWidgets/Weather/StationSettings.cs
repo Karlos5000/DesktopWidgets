@@ -28,6 +28,7 @@ public class StationSettings
     public event Action? Changed;
 
     public int Days { get; set; } = 5;
+    public int Size { get; set; } = 100; // percent
     public Layout Layout { get; set; } = Layout.Horizontal;
     public Look Look { get; set; } = Look.Modern;
     public IconStyle Icons { get; set; } = IconStyle.Color;

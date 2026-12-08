@@ -46,6 +46,15 @@ public class WidgetWindow : Window
         """);
 
     private Backdrop? _backdrop;
+    private double _scale = 1;
+
+    // Text, icons and buttons grow or shrink together and stay sharp.
+    protected void ShowScaled(FrameworkElement view, int percent)
+    {
+        _scale = Math.Clamp(percent, 50, 150) / 100.0;
+        view.LayoutTransform = new ScaleTransform(_scale, _scale);
+        Content = view;
+    }
 
     // Corner radius of the frame the subclass draws.
     protected virtual double Corner => 12;
@@ -95,7 +104,7 @@ public class WidgetWindow : Window
         new WindowInteropHelper(this).Owner = FindWindow("Progman", null);
 
         ApplyTemplate();
-        _backdrop = new Backdrop(this, (Image)Template.FindName("Blur", this), () => Corner);
+        _backdrop = new Backdrop(this, (Image)Template.FindName("Blur", this), () => Corner * _scale);
         Appearance.Changed += _backdrop.Apply;
         Closed += (_, _) =>
         {

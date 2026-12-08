@@ -60,8 +60,8 @@ public class WeatherWindow : WidgetWindow
         await RefreshAsync();
     }
 
-    private void Render() =>
-        Content = StationView.Build(StationSettings.Current, _forecast, _air, _status);
+    private void Render() => ShowScaled(
+        StationView.Build(StationSettings.Current, _forecast, _air, _status), StationSettings.Current.Size);
 
     private async Task RefreshAsync()
     {

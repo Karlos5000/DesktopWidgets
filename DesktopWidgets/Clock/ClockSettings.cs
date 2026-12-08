@@ -35,6 +35,7 @@ public class ClockSettings
     public event Action? Changed;
 
     public Layout Layout { get; set; } = Layout.Vertical;
+    public int Size { get; set; } = 100; // percent
     public Look Look { get; set; } = Look.Modern;
     public bool ShowSeconds { get; set; } = true;
     public bool ShowCalendar { get; set; } = true;

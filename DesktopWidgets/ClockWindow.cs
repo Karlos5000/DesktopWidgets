@@ -90,7 +90,7 @@ public class ClockWindow : WidgetWindow
             Child = root,
         };
         if (!wide) frame.Width = StationView.VerticalWidth;
-        Content = frame;
+        ShowScaled(frame, s.Size);
         Tick();
     }
 
@@ -294,10 +294,25 @@ public class ClockWindow : WidgetWindow
             var kind = Text(12, muted: true);
             kind.Text = alarm.Daily ? "täglich" : "einmal";
             var left = Text(12, muted: true, align: TextAlignment.Right);
+            // Filled while the alarm is on. Saving rebuilds the widget.
+            var power = Command(alarm.Enabled ? "An" : "Aus", () =>
+            {
+                alarm.Enabled = !alarm.Enabled;
+                ClockSettings.Current.Save();
+            });
+            power.Width = 40;
+            power.Margin = new Thickness(8, 1, 0, 1);
+            if (alarm.Enabled)
+            {
+                power.Background = _theme.Text;
+                power.Foreground = _theme == StationView.Lcd ? _theme.Tile : _theme.Frame;
+            }
             var row = new DockPanel();
             DockPanel.SetDock(time, Dock.Left);
+            DockPanel.SetDock(power, Dock.Right);
             DockPanel.SetDock(left, Dock.Right);
             row.Children.Add(time);
+            row.Children.Add(power);
             row.Children.Add(left);
             row.Children.Add(kind);
             rows.Children.Add(row);
@@ -306,7 +321,7 @@ public class ClockWindow : WidgetWindow
             {
                 if (!alarm.Enabled || !TimeOnly.TryParse(alarm.Time, CultureInfo.InvariantCulture, out var at))
                 {
-                    left.Text = "aus";
+                    left.Text = "";
                     return;
                 }
                 // Whole minutes, rounded up.

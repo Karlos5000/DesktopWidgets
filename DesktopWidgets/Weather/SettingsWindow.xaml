@@ -67,6 +67,12 @@
             <TextBlock x:Name="TintLabel" Margin="0,12,0,4"/>
             <Slider x:Name="TintSlider" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
 
+            <TextBlock Text="Größe" Foreground="Gray" Margin="0,24,0,8"/>
+            <TextBlock x:Name="ClockSizeLabel" Margin="0,0,0,4"/>
+            <Slider x:Name="ClockSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
+            <TextBlock x:Name="WeatherSizeLabel" Margin="0,12,0,4"/>
+            <Slider x:Name="WeatherSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
+
             <TextBlock Text="App" Foreground="Gray" Margin="0,24,0,8"/>
             <CheckBox x:Name="AutostartBox" Content="Mit Windows starten"/>
             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">

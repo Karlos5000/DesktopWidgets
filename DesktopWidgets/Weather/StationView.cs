@@ -42,10 +42,10 @@ public class StationView
         _wide = settings.Layout == Layout.Horizontal;
     }
 
-    public static UIElement Build(StationSettings settings, Forecast? forecast, Air? air, string status) =>
+    public static FrameworkElement Build(StationSettings settings, Forecast? forecast, Air? air, string status) =>
         new StationView(settings).Build(forecast, air, status);
 
-    private UIElement Build(Forecast? forecast, Air? air, string status)
+    private FrameworkElement Build(Forecast? forecast, Air? air, string status)
     {
         var root = new StackPanel();
 
