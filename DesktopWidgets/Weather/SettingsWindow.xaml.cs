@@ -12,7 +12,7 @@ public partial class SettingsWindow : Window
     private bool _loadingStations;
     private int _stationRequest;
 
-    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2, TodoTab = 3, NoteTab = 4, MusicTab = 5, LauncherTab = 6;
+    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2, TodoTab = 3, NoteTab = 4, MusicTab = 5, LauncherTab = 6, MonitorTab = 7;
 
     public static void Open(int tab = WeatherTab)
     {
@@ -74,6 +74,13 @@ public partial class SettingsWindow : Window
         NoteSizeSlider.Value = Notes.NoteSettings.Current.Size;
         MusicSizeSlider.Value = Music.MusicSettings.Current.Size;
         LauncherSizeSlider.Value = Launcher.LauncherSettings.Current.Size;
+        MonitorSizeSlider.Value = Monitoring.MonitorSettings.Current.Size;
+        MonitorSizeSlider.ValueChanged += (_, _) =>
+        {
+            Monitoring.MonitorSettings.Current.Size = (int)MonitorSizeSlider.Value;
+            Monitoring.MonitorSettings.Current.Save();
+            ShowSizes();
+        };
         LauncherSizeSlider.ValueChanged += (_, _) =>
         {
             Launcher.LauncherSettings.Current.Size = (int)LauncherSizeSlider.Value;
@@ -151,6 +158,7 @@ public partial class SettingsWindow : Window
         NoteSizeLabel.Text = $"Notizen: {Notes.NoteSettings.Current.Size} %";
         MusicSizeLabel.Text = $"Musik: {Music.MusicSettings.Current.Size} %";
         LauncherSizeLabel.Text = $"Schnellstarter: {Launcher.LauncherSettings.Current.Size} %";
+        MonitorSizeLabel.Text = $"System-Monitor: {Monitoring.MonitorSettings.Current.Size} %";
     }
 
     private void SetAppearance()

@@ -7,6 +7,7 @@
         xmlns:notes="clr-namespace:DesktopWidgets.Notes"
         xmlns:music="clr-namespace:DesktopWidgets.Music"
         xmlns:launcher="clr-namespace:DesktopWidgets.Launcher"
+        xmlns:monitoring="clr-namespace:DesktopWidgets.Monitoring"
         Title="Einstellungen" Width="680" SizeToContent="Height"
         ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
     <TabControl x:Name="Tabs" Margin="8">
@@ -80,6 +81,9 @@
     <TabItem Header="Starter">
         <launcher:LauncherSettingsPanel/>
     </TabItem>
+    <TabItem Header="System">
+        <monitoring:MonitorSettingsPanel/>
+    </TabItem>
     <TabItem Header="Konten">
         <agenda:AccountsPanel/>
     </TabItem>
@@ -106,6 +110,8 @@
             <Slider x:Name="MusicSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="LauncherSizeLabel" Margin="0,12,0,4"/>
             <Slider x:Name="LauncherSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
+            <TextBlock x:Name="MonitorSizeLabel" Margin="0,12,0,4"/>
+            <Slider x:Name="MonitorSizeSlider" Minimum="50" Maximum="150" TickFrequency="5" IsSnapToTickEnabled="True"/>
 
             <TextBlock Text="App" Foreground="Gray" Margin="0,24,0,8"/>
             <CheckBox x:Name="AutostartBox" Content="Mit Windows starten"/>

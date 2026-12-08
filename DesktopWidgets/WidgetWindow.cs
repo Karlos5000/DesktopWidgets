@@ -139,7 +139,8 @@ public class WidgetWindow : Window
             return;
         }
         // Default: right edge of the primary screen.
-        Left = SystemParameters.WorkArea.Right - ActualWidth - _defaultRight;
+        // Never off the left side: narrow screens have no room for the far default spots.
+        Left = Math.Max(SystemParameters.WorkArea.Left + 24, SystemParameters.WorkArea.Right - ActualWidth - _defaultRight);
         Top = _wantedTop = SystemParameters.WorkArea.Top + _defaultTop;
     }
 
