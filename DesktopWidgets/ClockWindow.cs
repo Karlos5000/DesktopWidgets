@@ -19,7 +19,7 @@ public class ClockWindow : WidgetWindow
     private readonly List<Action<DateTime>> _updates = [];
     private StationView.Theme _theme = StationView.Modern;
 
-    protected override double Corner => ClockSettings.Current.Look == Look.Lcd ? 7 : 12;
+    protected override double Corner => ClockSettings.Current.Look == Look.Lcd ? 7 : 14;
 
     public ClockWindow() : base("position", defaultTop: 24)
     {
@@ -31,13 +31,11 @@ public class ClockWindow : WidgetWindow
 
         _timer.Tick += (_, _) => Tick();
         ClockSettings.Current.Changed += Build;
-        StationSettings.Current.Changed += Build;
         Appearance.Changed += Build;
         Closed += (_, _) =>
         {
             _timer.Stop();
             ClockSettings.Current.Changed -= Build;
-            StationSettings.Current.Changed -= Build;
             Appearance.Changed -= Build;
         };
         Build();
@@ -64,7 +62,8 @@ public class ClockWindow : WidgetWindow
         _theme = s.Look == Look.Lcd ? StationView.Lcd : StationView.Modern;
         _updates.Clear();
 
-        var root = new StackPanel();
+        var wide = s.Layout == Layout.Horizontal;
+        var root = new StackPanel { Orientation = wide ? Orientation.Horizontal : Orientation.Vertical };
         root.Children.Add(TimeTile());
         if (s.Zones.Count > 0) root.Children.Add(ZonesTile());
         if (s.Countdown != Countdown.Off) root.Children.Add(CountdownTile());
@@ -72,15 +71,25 @@ public class ClockWindow : WidgetWindow
         if (s.ShowTimer) root.Children.Add(TimerTile());
         if (s.ShowAlarms) root.Children.Add(AlarmsTile());
 
+        // Side by side the tiles need a common width and sit centred in the common height.
+        if (wide)
+        {
+            foreach (Border tile in root.Children)
+            {
+                tile.MinWidth = 270;
+                ((FrameworkElement)tile.Child).VerticalAlignment = VerticalAlignment.Center;
+            }
+        }
+
         var frame = new Border
         {
             Background = Appearance.Frame(((SolidColorBrush)_theme.Frame).Color),
             CornerRadius = new CornerRadius(Corner),
-            Padding = new Thickness(6),
+            Padding = new Thickness(8),
             MinWidth = 260,
             Child = root,
         };
-        if (StationSettings.Current.Layout == Layout.Vertical) frame.Width = StationView.VerticalWidth;
+        if (!wide) frame.Width = StationView.VerticalWidth;
         Content = frame;
         Tick();
     }
@@ -379,12 +388,12 @@ public class ClockWindow : WidgetWindow
 
     private Border Tile(UIElement child) => new()
     {
-        Background = _theme == StationView.Lcd ? _theme.Tile : Brushes.Transparent,
+        Background = _theme.Tile,
         BorderBrush = _theme.Border,
         BorderThickness = new Thickness(_theme.Border is null ? 0 : 1),
         CornerRadius = new CornerRadius(_theme.Corner),
-        Padding = new Thickness(12, 6, 12, 6),
-        Margin = new Thickness(2),
+        Padding = new Thickness(10, 8, 10, 8),
+        Margin = new Thickness(3),
         Child = child,
     };
 }

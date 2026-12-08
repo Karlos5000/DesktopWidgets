@@ -10,7 +10,7 @@ Fehlt die .NET 10 Desktop Runtime, installiert das Setup sie mit.
 
 ## Funktionen
 
-- **Uhr:** Sekunden, Weltzeit, Countdown (Weihnachten/Silvester), Stoppuhr, Timer, Wecker, Kalenderwoche und österreichische Feiertage
+- **Uhr:** horizontal oder vertikal, Sekunden, Weltzeit, Countdown (Weihnachten/Silvester), Stoppuhr, Timer, Wecker, Kalenderwoche und österreichische Feiertage
 - **Wetter:** 1–14 Tage, horizontal oder vertikal, Messwerte von Wetterstationen, Sonne/UV, Mondphase, Luft/Pollen
 - Looks "Modern" und "LCD", einstellbarer Live-Blur, Positionen fixierbar
 - Tray-Menü: Widgets ein/aus, Autostart, Updates

@@ -13,10 +13,12 @@ public partial class ClockSettingsPanel : UserControl
         var settings = ClockSettings.Current;
 
         // Index order matches the enums.
+        LayoutBox.ItemsSource = new[] { "Horizontal", "Vertikal" };
         LookBox.ItemsSource = new[] { "Moderne Karten", "LCD-Station" };
         CountdownBox.ItemsSource = new[] { "Aus", "Weihnachten", "Silvester", "Beide" };
         CountryBox.ItemsSource = SettingsWindow.Countries().Where(c => c.Key != "").ToList();
 
+        LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         CountdownBox.SelectedIndex = (int)settings.Countdown;
         CountryBox.SelectedValue = settings.CountdownCountry;
@@ -28,6 +30,7 @@ public partial class ClockSettingsPanel : UserControl
         ShowLists();
 
         // Attached after the initial values, so opening the window saves nothing.
+        LayoutBox.SelectionChanged += (_, _) => Apply();
         LookBox.SelectionChanged += (_, _) => Apply();
         CountdownBox.SelectionChanged += (_, _) => Apply();
         CountryBox.SelectionChanged += (_, _) => Apply();
@@ -106,6 +109,7 @@ public partial class ClockSettingsPanel : UserControl
     private void Apply()
     {
         var settings = ClockSettings.Current;
+        settings.Layout = (Layout)LayoutBox.SelectedIndex;
         settings.Look = (Look)LookBox.SelectedIndex;
         settings.Countdown = (Countdown)CountdownBox.SelectedIndex;
         settings.CountdownCountry = (string?)CountryBox.SelectedValue ?? settings.CountdownCountry;
