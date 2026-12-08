@@ -17,7 +17,7 @@ public partial class MusicSettingsPanel : UserControl
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         HeightSlider.Value = settings.Height;
-        HeightLabel.Text = $"Höhe: {settings.Height}";
+        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
         CountryBox.ItemsSource = SettingsWindow.Countries();
         CountryBox.SelectedValue = StationSettings.Current.Country; // the country of the weather
         ShowFavorites();
@@ -44,7 +44,7 @@ public partial class MusicSettingsPanel : UserControl
         settings.Layout = (Layout)LayoutBox.SelectedIndex;
         settings.Look = (Look)LookBox.SelectedIndex;
         settings.Height = (int)HeightSlider.Value;
-        HeightLabel.Text = $"Höhe: {settings.Height}";
+        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
         settings.Save();
     }
 

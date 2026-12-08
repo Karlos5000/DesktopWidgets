@@ -62,7 +62,7 @@ public sealed class RadioPlayer : IDisposable
     // HLS comes in pieces and has no titles of this kind: the player fetches it itself.
     private Uri Source(string url)
     {
-        if (url.Contains("m3u8", StringComparison.OrdinalIgnoreCase)) return new Uri(url);
+        if (RadioDirectory.IsHls(url)) return new Uri(url);
         IcyRelay? relay = null;
         relay = new IcyRelay(url, title => _ui.BeginInvoke(() =>
         {

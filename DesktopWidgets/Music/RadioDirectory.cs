@@ -27,12 +27,17 @@ public static class RadioDirectory
         // url_resolved is the stream itself; url may only be a playlist file.
         .Select(s => (Name: ((string?)s["name"] ?? "").Trim(), Url: (string?)s["url_resolved"] ?? "",
             Codec: ((string?)s["codec"] ?? "").ToUpperInvariant(), Rate: (int?)s["bitrate"] ?? 0,
-            Country: (string?)s["countrycode"] ?? ""))
+            Country: (string?)s["countrycode"] ?? "",
+            Hls: (int?)s["hls"] == 1 || IsHls((string?)s["url_resolved"] ?? "")))
         .Where(s => s.Name != "" && Playable.Contains(s.Codec) && IsStream(s.Url))
+        // HLS stations announce no song titles: after the others, and marked.
+        .OrderBy(s => s.Hls)
         .Select(s => new RadioStation(s.Name, s.Url,
-            string.Join(" · ", new[] { s.Codec, s.Rate > 0 ? $"{s.Rate} kbit" : "", s.Country }.Where(t => t != ""))))
+            string.Join(" · ", new[] { s.Codec, s.Rate > 0 ? $"{s.Rate} kbit" : "", s.Country, s.Hls ? "ohne Titel" : "" }.Where(t => t != ""))))
         .DistinctBy(s => s.Url)
         .ToList();
+
+    public static bool IsHls(string url) => url.Contains("m3u8", StringComparison.OrdinalIgnoreCase);
 
     public static bool IsStream(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == Uri.UriSchemeHttp || u.Scheme == Uri.UriSchemeHttps);

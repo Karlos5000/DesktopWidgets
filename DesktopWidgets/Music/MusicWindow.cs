@@ -54,38 +54,64 @@ public class MusicWindow : WidgetWindow
         _cards = new Cards(s.Look);
         var wide = s.Layout == Layout.Horizontal;
 
-        var header = new DockPanel();
+        var heading = _cards.Text("Musik", 15);
         var add = Flat("+ Sender", () => SettingsWindow.Open(SettingsWindow.MusicTab));
         add.FontSize = 11;
         add.Padding = new Thickness(0);
-        add.Margin = new Thickness(12, 0, 0, 0);
         add.BorderBrush = _cards.Theme.Muted;
         add.Width = 72;
-        DockPanel.SetDock(add, Dock.Right);
-        header.Children.Add(add);
-        header.Children.Add(_cards.Text("Musik", 15));
+        Panel header;
+        if (wide)
+        {
+            add.Margin = new Thickness(0, 10, 0, 0);
+            header = new StackPanel();
+        }
+        else
+        {
+            add.Margin = new Thickness(12, 0, 0, 0);
+            header = new DockPanel();
+            DockPanel.SetDock(add, Dock.Right);
+        }
+        header.Children.Add(wide ? heading : add);
+        header.Children.Add(wide ? add : heading);
 
         var title = _cards.Tile(header);
         var other = _cards.Tile(Other());
-        var radio = _cards.Tile(Radio(s));
+        var (now, stations) = Radio(s);
 
-        var root = new DockPanel();
-        DockPanel.SetDock(title, wide ? Dock.Left : Dock.Top);
-        DockPanel.SetDock(other, wide ? Dock.Left : Dock.Top);
+        Panel root;
         if (wide)
         {
-            title.VerticalAlignment = VerticalAlignment.Top;
+            // A low strip: four tiles side by side, only the favourites scroll.
+            var radio = _cards.Tile(now);
+            var list = _cards.Tile(stations);
             other.Width = 260;
-            other.VerticalAlignment = VerticalAlignment.Top;
-            radio.Width = 300;
+            radio.Width = 270;
+            list.Width = 260;
+            root = new StackPanel { Orientation = Orientation.Horizontal };
+            foreach (var tile in new[] { title, other, radio, list })
+            {
+                tile.Height = 100;
+                root.Children.Add(tile);
+            }
         }
-        root.Children.Add(title);
-        root.Children.Add(other);
-        root.Children.Add(radio);
+        else
+        {
+            var panel = new DockPanel();
+            DockPanel.SetDock(now, Dock.Top);
+            panel.Children.Add(now);
+            panel.Children.Add(stations);
+            root = new DockPanel();
+            DockPanel.SetDock(title, Dock.Top);
+            DockPanel.SetDock(other, Dock.Top);
+            root.Children.Add(title);
+            root.Children.Add(other);
+            root.Children.Add(_cards.Tile(panel));
+        }
 
         var frame = _cards.Frame(root);
-        frame.Height = s.Height;
         if (wide) frame.Width = double.NaN;
+        else frame.Height = s.Height;
         ShowScaled(frame, s.Size);
         ShowOther();
         ShowRadio();
@@ -115,7 +141,8 @@ public class MusicWindow : WidgetWindow
         return panel;
     }
 
-    private DockPanel Radio(MusicSettings s)
+    // The running station with volume, and the favourites.
+    private (StackPanel Now, ScrollViewer Stations) Radio(MusicSettings s)
     {
         var now = new DockPanel();
         _stop = Glyph("", "Radio aus", _radio.Stop);
@@ -139,15 +166,11 @@ public class MusicWindow : WidgetWindow
 
         _stations = new StackPanel { Margin = new Thickness(0, 0, 6, 0) };
 
-        var panel = new DockPanel();
-        DockPanel.SetDock(now, Dock.Top);
-        DockPanel.SetDock(_song, Dock.Top);
-        DockPanel.SetDock(volume, Dock.Top);
-        panel.Children.Add(now);
-        panel.Children.Add(_song);
-        panel.Children.Add(volume);
-        panel.Children.Add(_cards.Scroll(_stations, _scrolled, "stations"));
-        return panel;
+        var running = new StackPanel();
+        running.Children.Add(now);
+        running.Children.Add(_song);
+        running.Children.Add(volume);
+        return (running, _cards.Scroll(_stations, _scrolled, "stations"));
     }
 
     private void ShowOther()
@@ -203,7 +226,10 @@ public class MusicWindow : WidgetWindow
     private void ShowSong()
     {
         var song = _radio.State is RadioState.Connecting or RadioState.Playing ? _radio.Title : "";
-        _song.Text = song == "" ? " " : song; // the line stays, so nothing jumps
+        // The line stays even when empty, so nothing jumps.
+        _song.Text = song != "" ? song
+            : _radio.State == RadioState.Playing && RadioDirectory.IsHls(_radio.Station!.Url) ? "Kein Titel (HLS-Sender)"
+            : " ";
         _song.ToolTip = song == "" ? null : song;
     }
 
