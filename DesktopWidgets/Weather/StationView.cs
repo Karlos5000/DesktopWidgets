@@ -42,12 +42,17 @@ public class StationView
         _wide = settings.Layout == Layout.Horizontal;
     }
 
-    public static FrameworkElement Build(StationSettings settings, Forecast? forecast, Air? air, string status) =>
-        new StationView(settings).Build(forecast, air, status);
+    public static FrameworkElement Build(StationSettings settings, Forecast? forecast, Air? air,
+        IReadOnlyList<Warning> warnings, string status) =>
+        new StationView(settings).BuildView(forecast, air, warnings, status);
 
-    private FrameworkElement Build(Forecast? forecast, Air? air, string status)
+    private FrameworkElement BuildView(Forecast? forecast, Air? air, IReadOnlyList<Warning> warnings, string status)
     {
         var root = new StackPanel();
+
+        var active = warnings.Where(w => w.End > DateTime.Now)
+            .OrderByDescending(w => w.Level).ThenBy(w => w.Start).ToList();
+        if (_settings.ShowWarnings && active.Count > 0) root.Children.Add(WarningBlock(active));
 
         if (forecast is null)
         {
@@ -84,6 +89,48 @@ public class StationView
         // Vertical: fixed width. Horizontal: as wide as the content needs.
         if (!_wide) frame.Width = VerticalWidth;
         return frame;
+    }
+
+    // One line in the warning colour of the strongest warning, so the widget grows as little
+    // as possible. All warnings with their details are in the tooltip.
+    private FrameworkElement WarningBlock(IReadOnlyList<Warning> warnings)
+    {
+        var first = warnings[0];
+        var color = first.Level >= 3 ? Hex("#FFC62828") : first.Level == 2 ? Hex("#FFF57C00") : Hex("#FFFFD600");
+        var text = first.Level >= 3 ? Brushes.White : Brushes.Black;
+
+        string When(DateTime t) => t.Date == DateTime.Today ? $"{t:HH:mm}" : t.ToString("ddd HH:mm", De);
+        var time = first.Start > DateTime.Now ? $"ab {When(first.Start)}"
+            : first.End == DateTime.MaxValue ? ""
+            : $"bis {When(first.End)}";
+        if (warnings.Count > 1) time += $" · +{warnings.Count - 1}";
+
+        var title = Text($"⚠ {first.Title}", 13);
+        var when = Text(time, 11);
+        title.Foreground = when.Foreground = text;
+        title.FontWeight = FontWeights.SemiBold;
+        title.Margin = new Thickness(0, 0, 8, 0);
+
+        var line = new WrapPanel();
+        line.Children.Add(title);
+        line.Children.Add(when);
+        var tile = Tile(line, minWidth: 190);
+        tile.Background = color;
+        tile.Padding = new Thickness(10, 4, 10, 4);
+        if (_wide) tile.HorizontalAlignment = HorizontalAlignment.Left;
+
+        var details = warnings.Select(w =>
+            $"{w.Title}\n{w.Start.ToString("ddd d.M. HH:mm", De)}" +
+            (w.End == DateTime.MaxValue ? "" : $" – {w.End.ToString("ddd d.M. HH:mm", De)}") +
+            (w.Text == "" ? "" : $"\n{w.Text}"));
+        var source = _settings.Country == "DE" ? "DWD (Bright Sky)" : "GeoSphere Austria";
+        tile.ToolTip = new TextBlock
+        {
+            Text = $"{string.Join("\n\n", details)}\n\nQuelle: {source}",
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 320,
+        };
+        return tile;
     }
 
     private FrameworkElement NowBlock(Current now)

@@ -8,6 +8,7 @@ public class WeatherWindow : WidgetWindow
     private readonly DispatcherTimer _timer = new();
     private Forecast? _forecast;
     private Air? _air;
+    private List<Warning> _warnings = [];
     private string _status = "Lade …";
     private string _source = SourceKey();
     private int _generation;
@@ -41,7 +42,7 @@ public class WeatherWindow : WidgetWindow
     private static string SourceKey()
     {
         var s = StationSettings.Current;
-        return $"{s.Latitude};{s.Longitude};{s.StationId}";
+        return $"{s.Country};{s.Latitude};{s.Longitude};{s.StationId}";
     }
 
     private async void OnSettingsChanged()
@@ -55,13 +56,14 @@ public class WeatherWindow : WidgetWindow
         _source = SourceKey();
         _forecast = null;
         _air = null;
+        _warnings = [];
         _status = "Lade …";
         Render();
         await RefreshAsync();
     }
 
     private void Render() => ShowScaled(
-        StationView.Build(StationSettings.Current, _forecast, _air, _status), StationSettings.Current.Size);
+        StationView.Build(StationSettings.Current, _forecast, _air, _warnings, _status), StationSettings.Current.Size);
 
     private async Task RefreshAsync()
     {
@@ -74,9 +76,11 @@ public class WeatherWindow : WidgetWindow
         var forecastTask = WeatherApi.GetForecastAsync(lat, lon);
         var airTask = WeatherApi.GetAirAsync(lat, lon);
         var observationTask = Stations.ObserveAsync(id);
+        var warningTask = Warnings.GetAsync(settings.Country, lat, lon);
         var forecast = await forecastTask;
         var air = await airTask;
         var observation = await observationTask;
+        var warnings = await warningTask;
 
         // Switched off, or another place was chosen while the requests were running.
         if (_closed || generation != _generation) return;
@@ -102,9 +106,13 @@ public class WeatherWindow : WidgetWindow
             }
         }
 
+        // "Not loaded" must be visible, otherwise it looks like there is nothing to warn about.
+        if (warnings is null && settings.ShowWarnings) status += "\nWarnungen nicht geladen";
+
         // Keep the last values on failure and retry soon (e.g. no network yet after boot).
         _forecast = forecast ?? _forecast;
         _air = air ?? _air;
+        _warnings = warnings ?? _warnings;
         _status = forecast is null ? "Abruf fehlgeschlagen, neuer Versuch in 1 min" : status;
         Render();
         _timer.Interval = TimeSpan.FromMinutes(forecast is null ? 1 : 15);

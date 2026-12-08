@@ -1,0 +1,41 @@
+<UserControl x:Class="DesktopWidgets.Agenda.AccountsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Google Kalender" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="Client-ID" Margin="0,0,0,4"/>
+            <TextBox x:Name="GoogleIdBox"/>
+            <TextBlock Text="Client-Schlüssel (Secret)" Margin="0,8,0,4"/>
+            <PasswordBox x:Name="GoogleSecretBox"/>
+            <Button x:Name="GoogleButton" Padding="10,2" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+            <TextBlock x:Name="GoogleStatus" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                <StackPanel x:Name="GoogleCalendars"/>
+            </ScrollViewer>
+            <TextBlock x:Name="GoogleHint" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="console.cloud.google.com → Projekt → 'Google Calendar API' aktivieren → Anmeldedaten → OAuth-Client vom Typ 'Desktop-App'. Beim Anmelden warnt Google, weil die App nicht überprüft ist ('Erweitert' → fortfahren)."/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Outlook (privates Microsoft-Konto)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <TextBlock Text="Anwendungs-ID (Client-ID)" Margin="0,0,0,4"/>
+            <TextBox x:Name="OutlookIdBox"/>
+            <Button x:Name="OutlookButton" Padding="10,2" Margin="0,10,0,0" HorizontalAlignment="Left"/>
+            <TextBlock x:Name="OutlookStatus" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"/>
+            <ScrollViewer MaxHeight="170" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0">
+                <StackPanel x:Name="OutlookCalendars"/>
+            </ScrollViewer>
+            <TextBlock x:Name="OutlookHint" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
+                       Text="portal.azure.com → App-Registrierungen → neue App für persönliche Konten → Plattform 'Mobil- und Desktopanwendungen' mit http://localhost. Kein Schlüssel nötig."/>
+            <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,16,0,0"
+                       Text="Angemeldet wird im Browser; das Widget sieht kein Passwort. Angezeigt werden die Kalender des Kontos, neue Termine kommen in den Hauptkalender. Ohne Konto gehen Termine auf diesem PC."/>
+        </StackPanel>
+    </Grid>
+</UserControl>

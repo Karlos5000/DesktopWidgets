@@ -12,6 +12,8 @@ public static class Updates
     private static readonly UpdateManager Manager = new(new GithubSource(Repository, null, false));
     private static bool _busy;
 
+    public static bool IsInstalled => Manager.IsInstalled;
+
     public static string Version =>
         Manager.CurrentVersion?.ToString() ?? "Entwicklerversion";
 

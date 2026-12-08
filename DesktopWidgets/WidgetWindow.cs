@@ -60,14 +60,17 @@ public class WidgetWindow : Window
     protected virtual double Corner => 12;
 
     private readonly string _positionFile;
+    private double _wantedTop; // where the user put it
     private readonly double _defaultTop;
+    private readonly double _defaultRight;
 
-    protected WidgetWindow(string positionName, double defaultTop)
+    protected WidgetWindow(string positionName, double defaultTop, double defaultRight = 24)
     {
         _positionFile = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "DesktopWidgets", positionName + ".txt");
         _defaultTop = defaultTop;
+        _defaultRight = defaultRight;
 
         SizeToContent = SizeToContent.WidthAndHeight;
         WindowStyle = WindowStyle.None;
@@ -120,6 +123,7 @@ public class WidgetWindow : Window
         base.OnMouseLeftButtonDown(e);
         if (Locked) return;
         DragMove(); // returns when the mouse button is released
+        _wantedTop = Top;
         SavePosition();
     }
 
@@ -131,12 +135,12 @@ public class WidgetWindow : Window
         if (TryReadPosition(out var left, out var top))
         {
             Left = left;
-            Top = top;
+            Top = _wantedTop = top;
             return;
         }
         // Default: right edge of the primary screen.
-        Left = SystemParameters.WorkArea.Right - ActualWidth - 24;
-        Top = SystemParameters.WorkArea.Top + _defaultTop;
+        Left = SystemParameters.WorkArea.Right - ActualWidth - _defaultRight;
+        Top = _wantedTop = SystemParameters.WorkArea.Top + _defaultTop;
     }
 
     private void KeepOnScreen()
@@ -144,9 +148,11 @@ public class WidgetWindow : Window
         var right = SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth;
         if (Left + ActualWidth > right) Left = right - ActualWidth - 24;
         // Bottom of the primary work area, unless the widget sits on another monitor above or below.
+        // Counted from the chosen spot, so a widget that shrinks again moves back.
         var area = SystemParameters.WorkArea;
-        if (Top >= area.Top && Top < area.Bottom && Top + ActualHeight > area.Bottom)
-            Top = Math.Max(area.Top, area.Bottom - ActualHeight);
+        Top = _wantedTop >= area.Top && _wantedTop < area.Bottom && _wantedTop + ActualHeight > area.Bottom
+            ? Math.Max(area.Top, area.Bottom - ActualHeight)
+            : _wantedTop;
     }
 
     // False if nothing is saved or the spot is off screen (e.g. monitor removed).

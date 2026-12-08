@@ -14,7 +14,7 @@ public static class Alerts
 {
     private static readonly DispatcherTimer Ticker = new() { Interval = TimeSpan.FromSeconds(1) };
     private static DateTime _checked = DateTime.Now;
-    private static DateTime? _snoozed;
+    private static (DateTime At, string Text, string Sound, bool Loop)? _snoozed;
 
     public static Stopwatch Stopwatch { get; } = new();
     public static List<TimeSpan> Laps { get; } = [];
@@ -65,10 +65,10 @@ public static class Alerts
             ResetTimer();
             Ring("Timer abgelaufen");
         }
-        if (_snoozed is { } snooze && now >= snooze)
+        if (_snoozed is { } snooze && now >= snooze.At)
         {
             _snoozed = null;
-            Ring("Wecker");
+            Ring(snooze.Text, snooze.Sound, snooze.Loop);
         }
 
         var changed = false;
@@ -92,9 +92,9 @@ public static class Alerts
         if (changed) ClockSettings.Current.Save();
     }
 
-    private static void Ring(string text)
+    internal static void Ring(string text, string soundName = "Alarm01.wav", bool loop = true)
     {
-        const string file = @"C:\Windows\Media\Alarm01.wav";
+        var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Media", soundName);
         var sound = File.Exists(file) ? new SoundPlayer(file) : null;
 
         var stop = new Button { Content = "Stopp", Padding = new Thickness(24, 6, 24, 6), Margin = new Thickness(6), IsDefault = true };
@@ -103,7 +103,7 @@ public static class Alerts
         buttons.Children.Add(stop);
         buttons.Children.Add(later);
         var panel = new StackPanel { Margin = new Thickness(28) };
-        panel.Children.Add(new TextBlock { Text = text, FontSize = 26, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 16) });
+        panel.Children.Add(new TextBlock { Text = text, FontSize = 26, MaxWidth = 460, TextWrapping = TextWrapping.Wrap, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 16) });
         panel.Children.Add(buttons);
 
         var window = new Window
@@ -121,7 +121,7 @@ public static class Alerts
         stop.Click += (_, _) => window.Close();
         later.Click += (_, _) =>
         {
-            _snoozed = DateTime.Now.AddMinutes(5);
+            _snoozed = (DateTime.Now.AddMinutes(5), text, soundName, loop);
             window.Close();
         };
         window.Closed += (_, _) =>
@@ -137,6 +137,7 @@ public static class Alerts
         window.Activate();
         timeout.Start();
         if (sound is null) SystemSounds.Exclamation.Play();
-        else sound.PlayLooping();
+        else if (loop) sound.PlayLooping();
+        else sound.Play();
     }
 }

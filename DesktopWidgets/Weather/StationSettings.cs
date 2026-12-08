@@ -32,6 +32,7 @@ public class StationSettings
     public Layout Layout { get; set; } = Layout.Horizontal;
     public Look Look { get; set; } = Look.Modern;
     public IconStyle Icons { get; set; } = IconStyle.Color;
+    public bool ShowWarnings { get; set; } = true;
     public bool ShowStation { get; set; } = true;
     public bool ShowSun { get; set; } = true;
     public bool ShowHourly { get; set; } = true;

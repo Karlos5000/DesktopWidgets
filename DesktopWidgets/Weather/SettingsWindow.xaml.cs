@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Input;
+using DesktopWidgets.Agenda;
 using DesktopWidgets.Clocks;
 
 namespace DesktopWidgets.Weather;
@@ -11,7 +12,7 @@ public partial class SettingsWindow : Window
     private bool _loadingStations;
     private int _stationRequest;
 
-    public const int WeatherTab = 0, ClockTab = 1;
+    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2;
 
     public static void Open(int tab = WeatherTab)
     {
@@ -45,6 +46,7 @@ public partial class SettingsWindow : Window
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         IconsBox.SelectedIndex = (int)settings.Icons;
+        WarningBox.IsChecked = settings.ShowWarnings;
         StationBox.IsChecked = settings.ShowStation;
         SunBox.IsChecked = settings.ShowSun;
         MoonBox.IsChecked = settings.ShowMoon;
@@ -56,7 +58,7 @@ public partial class SettingsWindow : Window
         LayoutBox.SelectionChanged += (_, _) => Apply();
         LookBox.SelectionChanged += (_, _) => Apply();
         IconsBox.SelectionChanged += (_, _) => Apply();
-        foreach (var box in new[] { StationBox, SunBox, MoonBox, HourlyBox, AirBox })
+        foreach (var box in new[] { WarningBox, StationBox, SunBox, MoonBox, HourlyBox, AirBox })
             box.Click += (_, _) => Apply();
 
         BlurSlider.Value = Appearance.Blur;
@@ -67,7 +69,14 @@ public partial class SettingsWindow : Window
 
         ClockSizeSlider.Value = ClockSettings.Current.Size;
         WeatherSizeSlider.Value = settings.Size;
+        CalendarSizeSlider.Value = CalendarSettings.Current.Size;
         ShowSizes();
+        CalendarSizeSlider.ValueChanged += (_, _) =>
+        {
+            CalendarSettings.Current.Size = (int)CalendarSizeSlider.Value;
+            CalendarSettings.Current.Save();
+            ShowSizes();
+        };
         ClockSizeSlider.ValueChanged += (_, _) =>
         {
             ClockSettings.Current.Size = (int)ClockSizeSlider.Value;
@@ -109,6 +118,7 @@ public partial class SettingsWindow : Window
     {
         ClockSizeLabel.Text = $"Uhr: {ClockSettings.Current.Size} %";
         WeatherSizeLabel.Text = $"Wetter: {StationSettings.Current.Size} %";
+        CalendarSizeLabel.Text = $"Kalender: {CalendarSettings.Current.Size} %";
     }
 
     private void SetAppearance()
@@ -232,6 +242,7 @@ public partial class SettingsWindow : Window
         settings.Layout = (Layout)LayoutBox.SelectedIndex;
         settings.Look = (Look)LookBox.SelectedIndex;
         settings.Icons = (IconStyle)IconsBox.SelectedIndex;
+        settings.ShowWarnings = WarningBox.IsChecked == true;
         settings.ShowStation = StationBox.IsChecked == true;
         settings.ShowSun = SunBox.IsChecked == true;
         settings.ShowMoon = MoonBox.IsChecked == true;

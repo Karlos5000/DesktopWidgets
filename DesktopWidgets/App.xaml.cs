@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using DesktopWidgets.Agenda;
 using DesktopWidgets.Clocks;
 using DesktopWidgets.Weather;
 using Forms = System.Windows.Forms;
@@ -13,10 +14,16 @@ public partial class App : Application
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "DesktopWidgets", "hidden.txt");
 
-    private readonly (string Name, Func<WidgetWindow> Create)[] _widgets =
+    // Newer widgets start switched off, so an update does not put new windows on the desktop.
+    private static readonly string ShownFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "DesktopWidgets", "shown.txt");
+
+    private readonly (string Name, bool Optional, Func<WidgetWindow> Create)[] _widgets =
     [
-        ("Uhr", () => new ClockWindow()),
-        ("Wetter", () => new WeatherWindow()),
+        ("Uhr", false, () => new ClockWindow()),
+        ("Wetter", false, () => new WeatherWindow()),
+        ("Kalender", true, () => new CalendarWindow()),
     ];
 
     private readonly Dictionary<string, WidgetWindow> _open = [];
@@ -30,13 +37,14 @@ public partial class App : Application
         var hidden = File.Exists(HiddenFile) ? File.ReadAllLines(HiddenFile) : [];
         var menu = new Forms.ContextMenuStrip();
 
-        foreach (var (name, create) in _widgets)
+        var shown = File.Exists(ShownFile) ? File.ReadAllLines(ShownFile) : [];
+        foreach (var (name, optional, create) in _widgets)
         {
             var item = new Forms.ToolStripMenuItem(name)
             {
                 CheckOnClick = true,
-                Tag = "widget",
-                Checked = !hidden.Contains(name),
+                Tag = optional ? "optional" : "widget",
+                Checked = optional ? shown.Contains(name) : !hidden.Contains(name),
             };
             item.CheckedChanged += (_, _) =>
             {
@@ -48,6 +56,7 @@ public partial class App : Application
         }
 
         Alerts.Start();
+        CalendarService.Start();
 
         menu.Items.Add(new Forms.ToolStripSeparator());
         var pin = new Forms.ToolStripMenuItem("Positionen fixieren") { CheckOnClick = true };
@@ -55,7 +64,8 @@ public partial class App : Application
         menu.Opening += (_, _) => pin.Checked = WidgetWindow.Locked;
         menu.Items.Add(pin);
         // The exe may have moved (installed instead of a build folder).
-        if (Autostart.Enabled) Autostart.Enabled = true;
+        // Only the installed app, so a test build never takes over the autostart entry.
+        if (Updates.IsInstalled && Autostart.Enabled) Autostart.Enabled = true;
         var autostart = new Forms.ToolStripMenuItem("Mit Windows starten") { CheckOnClick = true };
         autostart.Click += (_, _) => Autostart.Enabled = autostart.Checked;
         menu.Opening += (_, _) => autostart.Checked = Autostart.Enabled;
@@ -106,9 +116,9 @@ public partial class App : Application
     private static void SaveHidden(Forms.ContextMenuStrip menu)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(HiddenFile)!);
-        File.WriteAllLines(HiddenFile, menu.Items.OfType<Forms.ToolStripMenuItem>()
-            .Where(item => item.Tag is "widget" && !item.Checked)
-            .Select(item => item.Text!));
+        var items = menu.Items.OfType<Forms.ToolStripMenuItem>().ToList();
+        File.WriteAllLines(HiddenFile, items.Where(item => item.Tag is "widget" && !item.Checked).Select(item => item.Text!));
+        File.WriteAllLines(ShownFile, items.Where(item => item.Tag is "optional" && item.Checked).Select(item => item.Text!));
     }
 
     protected override void OnExit(ExitEventArgs e)
