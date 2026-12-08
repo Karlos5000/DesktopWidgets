@@ -21,6 +21,9 @@ public static class CalendarService
     private static readonly Dictionary<Service, List<CalendarInfo>> Names = [];
     // "Kalenderwoche 51 2026" entries of week number calendars; the month view has its own KW column.
     private static readonly Regex WeekNumber = new(@"^(Kalenderwoche|KW) ?\d{1,2}( \d{4})?$");
+    // Other names that holiday calendars use for Austrian holidays.
+    private static readonly string[] HolidayNames =
+        ["Neujahrstag", "Tag der Arbeit", "Maria Empfängnis", "Weihnachten", "Stephanstag"];
     private static DateTime _fetched;
     private static Task _running = Task.CompletedTask;
 
@@ -136,13 +139,20 @@ public static class CalendarService
         // The same appointment in two accounts is shown once; the deletable one wins.
         var hidden = CalendarSettings.Current.HiddenCalendars;
         Appointments = own.Concat(Cloud.Values.SelectMany(list => list))
-            .Where(a => !hidden.Contains(a.Calendar) && !(a.AllDay && WeekNumber.IsMatch(a.Title)))
+            .Where(a => !hidden.Contains(a.Calendar) && !(a.AllDay && WeekNumber.IsMatch(a.Title)) && !IsHoliday(a))
             .GroupBy(a => (a.Title, a.Start, a.End))
             .Select(g => g.OrderByDescending(a => a.Id != "").First())
             .OrderBy(a => a.Start)
             .ToList();
         Updated?.Invoke();
     }
+
+    // Holidays from an account are left out; the month view marks and names them itself.
+    // Outlook gives them the country as location.
+    private static bool IsHoliday(Appointment a) =>
+        a.AllDay && a.Source != "local"
+        && Dates.Holidays(a.Start.Year).FirstOrDefault(h => h.Date == a.Start).Name is { } name
+        && (a.Title == name || a.Location == "Österreich" || HolidayNames.Contains(a.Title));
 
     private static void Remind()
     {
