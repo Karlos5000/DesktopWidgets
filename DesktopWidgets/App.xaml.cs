@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using DesktopWidgets.Agenda;
 using DesktopWidgets.Clocks;
+using DesktopWidgets.Launcher;
 using DesktopWidgets.Music;
 using DesktopWidgets.Notes;
 using DesktopWidgets.Todos;
@@ -30,6 +31,7 @@ public partial class App : Application
         ("Aufgaben", true, () => new TodoWindow()),
         ("Notizen", true, () => new NoteWindow()),
         ("Musik", true, () => new MusicWindow()),
+        ("Schnellstarter", true, () => new LauncherWindow()),
     ];
 
     private readonly Dictionary<string, WidgetWindow> _open = [];
