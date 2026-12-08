@@ -55,6 +55,8 @@
             <Slider x:Name="ColumnsSlider" Minimum="3" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="LengthLabel" Margin="0,10,0,4"/>
             <Slider x:Name="LengthSlider" Minimum="3" Maximum="40" TickFrequency="1" IsSnapToTickEnabled="True"/>
+            <TextBlock x:Name="BarLabel" Margin="0,10,0,4"/>
+            <Slider x:Name="BarSlider" Minimum="34" Maximum="200" TickFrequency="2" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="HeightLabel" Margin="0,10,0,4"/>
             <Slider x:Name="HeightSlider" Minimum="140" Maximum="800" TickFrequency="10" IsSnapToTickEnabled="True"/>
         </StackPanel>

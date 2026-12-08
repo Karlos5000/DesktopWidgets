@@ -74,8 +74,9 @@ public class LauncherWindow : WidgetWindow
         add.Width = 72;
 
         FrameworkElement title, icons;
-        // Room for the icons inside the card; horizontal is as long as set.
-        var cell = wide ? 52.0 : Math.Floor(268.0 / s.Columns);
+        // Room for the icons inside the card; horizontal is as long as set, and low icons shrink with it.
+        var padding = s.BarHeight < 70 ? 2 : 8;
+        var cell = wide ? Math.Min(52.0, s.BarHeight - 2 * padding - 2) : Math.Floor(268.0 / s.Columns);
         var across = wide ? s.Length : s.Columns;
         var grid = new WrapPanel { ItemWidth = cell, ItemHeight = cell, Width = cell * across, HorizontalAlignment = HorizontalAlignment.Left };
         var group = s.Shown;
@@ -87,16 +88,38 @@ public class LauncherWindow : WidgetWindow
         Panel root;
         if (wide)
         {
+            // Title, button and groups above each other; in a low bar side by side, without the title.
+            var low = s.BarHeight < 90;
             var head = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            head.Children.Add(heading);
-            add.Margin = new Thickness(0, 6, 0, 0);
-            head.Children.Add(add);
-            if (s.Groups.Count > 1) head.Children.Add(Selector(s));
-            title = _cards.Tile(head);
-            title.MinWidth = 130;
-            icons = _cards.Tile(scroll);
+            if (low)
+            {
+                head.Orientation = Orientation.Horizontal;
+                add.Content = "+";
+                add.Width = 22;
+                if (s.Groups.Count > 1)
+                {
+                    var selector = Selector(s);
+                    selector.Margin = new Thickness(0, 0, 6, 0);
+                    selector.Width = 120;
+                    head.Children.Add(selector);
+                }
+                head.Children.Add(add);
+            }
+            else
+            {
+                add.Margin = new Thickness(0, 6, 0, 0);
+                head.Children.Add(heading);
+                head.Children.Add(add);
+                if (s.Groups.Count > 1) head.Children.Add(Selector(s));
+            }
+            var titleTile = _cards.Tile(head);
+            var iconTile = _cards.Tile(scroll);
+            titleTile.Padding = iconTile.Padding = new Thickness(10, padding, 10, padding);
+            title = titleTile;
+            if (!low) title.MinWidth = 130;
+            icons = iconTile;
             icons.Width = Math.Max(cell * across + 30, 180);
-            title.Height = icons.Height = 100;
+            title.Height = icons.Height = s.BarHeight;
             root = new StackPanel { Orientation = Orientation.Horizontal };
             root.Children.Add(title);
             root.Children.Add(icons);
@@ -126,7 +149,11 @@ public class LauncherWindow : WidgetWindow
         }
 
         var frame = _cards.Frame(root);
-        if (wide) frame.Width = double.NaN;
+        if (wide)
+        {
+            frame.Width = double.NaN;
+            frame.Padding = new Thickness(s.BarHeight < 70 ? 3 : 8);
+        }
         else frame.Height = s.Height;
         ShowScaled(frame, s.Size);
     }

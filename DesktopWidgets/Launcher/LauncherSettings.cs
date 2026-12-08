@@ -44,6 +44,7 @@ public class LauncherSettings
     public int Height { get; set; } = 220; // vertical only; more icons scroll
     public int Columns { get; set; } = 5; // icons side by side, vertical
     public int Length { get; set; } = 8; // icons side by side, horizontal
+    public int BarHeight { get; set; } = 100; // horizontal; low makes it a bar
     public int Group { get; set; } // the one the widget shows
     public List<LaunchGroup> Groups { get; set; } = [];
 

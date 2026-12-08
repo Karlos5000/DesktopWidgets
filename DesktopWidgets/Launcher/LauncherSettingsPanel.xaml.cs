@@ -24,6 +24,7 @@ public partial class LauncherSettingsPanel : UserControl
         ColumnsSlider.Value = Settings.Columns;
         HeightSlider.Value = Settings.Height;
         LengthSlider.Value = Settings.Length;
+        BarSlider.Value = Settings.BarHeight;
         ShowSliders();
         ShowLists();
 
@@ -33,6 +34,7 @@ public partial class LauncherSettingsPanel : UserControl
         ColumnsSlider.ValueChanged += (_, _) => Apply();
         HeightSlider.ValueChanged += (_, _) => Apply();
         LengthSlider.ValueChanged += (_, _) => Apply();
+        BarSlider.ValueChanged += (_, _) => Apply();
 
         GroupsBox.SelectionChanged += (_, _) =>
         {
@@ -124,6 +126,7 @@ public partial class LauncherSettingsPanel : UserControl
         Settings.Columns = (int)ColumnsSlider.Value;
         Settings.Height = (int)HeightSlider.Value;
         Settings.Length = (int)LengthSlider.Value;
+        Settings.BarHeight = (int)BarSlider.Value;
         ShowSliders();
         Settings.Save();
     }
@@ -132,6 +135,7 @@ public partial class LauncherSettingsPanel : UserControl
     {
         ColumnsLabel.Text = $"Symbole nebeneinander (vertikal): {Settings.Columns}";
         LengthLabel.Text = $"Länge (horizontal): {Settings.Length} Symbole";
+        BarLabel.Text = $"Höhe (horizontal): {Settings.BarHeight}";
         HeightLabel.Text = $"Höhe (vertikal): {Settings.Height}";
     }
 
