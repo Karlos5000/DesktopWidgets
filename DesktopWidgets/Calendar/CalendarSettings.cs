@@ -53,6 +53,7 @@ public class CalendarSettings
     public Layout Layout { get; set; } = Layout.Vertical;
     public Look Look { get; set; } = Look.Modern;
     public int Size { get; set; } = 100; // percent
+    public int Height { get; set; } = 600; // vertical layout: fixed, the lower part scrolls
     public bool ShowMonth { get; set; } = true;
     public bool ShowAppointments { get; set; } = true;
     public bool ShowBirthdays { get; set; } = true;

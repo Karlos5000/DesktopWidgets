@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using DesktopWidgets.Todos;
 
 namespace DesktopWidgets.Agenda;
 
@@ -21,6 +22,11 @@ public partial class AccountsPanel : UserControl
         OutlookButton.Click += async (_, _) =>
             await ToggleAsync(Service.Outlook, OutlookIdBox.Text.Trim(), "", OutlookStatus);
 
+        NextcloudServerBox.Text = NextcloudAccount.Current.Server;
+        NextcloudUserBox.Text = NextcloudAccount.Current.User;
+        ShowNextcloud(NextcloudAccount.IsConnected ? "Verbunden" : "Nicht verbunden");
+        NextcloudButton.Click += async (_, _) => await ToggleNextcloudAsync();
+
         // The calendar names arrive with the first download.
         Loaded += (_, _) =>
         {
@@ -28,6 +34,47 @@ public partial class AccountsPanel : UserControl
             ShowCalendars();
         };
         Unloaded += (_, _) => CalendarService.Updated -= ShowCalendars;
+    }
+
+    private void ShowNextcloud(string status)
+    {
+        NextcloudButton.Content = NextcloudAccount.IsConnected ? "Trennen" : "Verbinden";
+        NextcloudStatus.Text = status;
+    }
+
+    private async Task ToggleNextcloudAsync()
+    {
+        if (NextcloudAccount.IsConnected)
+        {
+            NextcloudAccount.Disconnect();
+            ShowNextcloud("Nicht verbunden");
+            return;
+        }
+        var server = NextcloudServerBox.Text.Trim();
+        var user = NextcloudUserBox.Text.Trim();
+        var password = NextcloudPasswordBox.Password.Trim();
+        if (server == "" || user == "" || password == "")
+        {
+            ShowNextcloud("Bitte zuerst die Felder ausfüllen.");
+            return;
+        }
+
+        NextcloudButton.IsEnabled = false;
+        ShowNextcloud("Verbinden …");
+        try
+        {
+            var lists = await NextcloudAccount.ConnectAsync(server, user, password);
+            NextcloudPasswordBox.Clear();
+            ShowNextcloud($"Verbunden, {lists} {(lists == 1 ? "Liste" : "Listen")}");
+        }
+        catch (Exception e)
+        {
+            ShowNextcloud($"Nicht verbunden: {NextcloudAccount.Explain(e)}");
+        }
+        finally
+        {
+            NextcloudButton.IsEnabled = true;
+        }
     }
 
     // One checkbox per calendar; the setup hint is only needed before signing in.

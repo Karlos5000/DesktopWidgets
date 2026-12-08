@@ -12,7 +12,7 @@ public partial class SettingsWindow : Window
     private bool _loadingStations;
     private int _stationRequest;
 
-    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2;
+    public const int WeatherTab = 0, ClockTab = 1, CalendarTab = 2, TodoTab = 3, NoteTab = 4;
 
     public static void Open(int tab = WeatherTab)
     {
@@ -70,7 +70,21 @@ public partial class SettingsWindow : Window
         ClockSizeSlider.Value = ClockSettings.Current.Size;
         WeatherSizeSlider.Value = settings.Size;
         CalendarSizeSlider.Value = CalendarSettings.Current.Size;
+        TodoSizeSlider.Value = Todos.TodoSettings.Current.Size;
+        NoteSizeSlider.Value = Notes.NoteSettings.Current.Size;
         ShowSizes();
+        NoteSizeSlider.ValueChanged += (_, _) =>
+        {
+            Notes.NoteSettings.Current.Size = (int)NoteSizeSlider.Value;
+            Notes.NoteSettings.Current.Save();
+            ShowSizes();
+        };
+        TodoSizeSlider.ValueChanged += (_, _) =>
+        {
+            Todos.TodoSettings.Current.Size = (int)TodoSizeSlider.Value;
+            Todos.TodoSettings.Current.Save();
+            ShowSizes();
+        };
         CalendarSizeSlider.ValueChanged += (_, _) =>
         {
             CalendarSettings.Current.Size = (int)CalendarSizeSlider.Value;
@@ -119,6 +133,8 @@ public partial class SettingsWindow : Window
         ClockSizeLabel.Text = $"Uhr: {ClockSettings.Current.Size} %";
         WeatherSizeLabel.Text = $"Wetter: {StationSettings.Current.Size} %";
         CalendarSizeLabel.Text = $"Kalender: {CalendarSettings.Current.Size} %";
+        TodoSizeLabel.Text = $"Aufgaben: {Todos.TodoSettings.Current.Size} %";
+        NoteSizeLabel.Text = $"Notizen: {Notes.NoteSettings.Current.Size} %";
     }
 
     private void SetAppearance()

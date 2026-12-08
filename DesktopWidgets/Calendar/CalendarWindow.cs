@@ -13,12 +13,13 @@ namespace DesktopWidgets.Agenda;
 // Month view, upcoming appointments and birthdays; each block can be switched off.
 public class CalendarWindow : WidgetWindow
 {
-    private const int MaxAppointments = 8;
+    private const int MaxAppointments = 30;
     private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
 
     // Passed appointments disappear and "Heute" moves on.
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMinutes(1) };
 
+    private readonly Dictionary<string, double> _scrolled = [];
     private Cards _cards = new(Look.Modern);
     private int _month;          // months away from the current one
     private DateTime? _selected; // day clicked in the month view
@@ -80,18 +81,24 @@ public class CalendarWindow : WidgetWindow
         var s = CalendarSettings.Current;
         _cards = new Cards(s.Look);
         var wide = s.Layout == Layout.Horizontal;
-        var blocks = new StackPanel { Orientation = wide ? Orientation.Horizontal : Orientation.Vertical };
 
-        if (s.ShowMonth) blocks.Children.Add(MonthBlock());
+        var month = s.ShowMonth ? MonthBlock() : null;
+        var blocks = new StackPanel { Orientation = wide ? Orientation.Horizontal : Orientation.Vertical };
+        if (month is not null && wide) blocks.Children.Add(month);
+        // The clicked day: below the month, or first in the scrolling part.
+        if (month is not null && _selected is { } chosen)
+        {
+            if (wide) ((StackPanel)month.Child).Children.Add(DayDetails(chosen));
+            else blocks.Children.Add(_cards.Tile(DayDetails(chosen)));
+        }
         if (s.ShowAppointments) blocks.Children.Add(AppointmentBlock());
         if (s.ShowBirthdays) blocks.Children.Add(BirthdayBlock());
-        if (blocks.Children.Count == 0)
+        if (month is null && blocks.Children.Count == 0)
             blocks.Children.Add(_cards.Tile(_cards.Text("Alles ausgeblendet.\nRechtsklick → Einstellungen", 13)));
         if (wide)
             foreach (Border tile in blocks.Children) tile.Width = 300;
 
-        var root = new StackPanel();
-        root.Children.Add(blocks);
+        var root = new DockPanel();
         if (CalendarService.Status != "")
         {
             var status = _cards.Text($"{CalendarService.Status}  ⟳", 10);
@@ -102,11 +109,19 @@ public class CalendarWindow : WidgetWindow
             reload.ToolTip = "Jetzt aktualisieren";
             reload.Margin = new Thickness(6, 4, 6, 0);
             reload.HorizontalAlignment = HorizontalAlignment.Left;
+            DockPanel.SetDock(reload, Dock.Bottom);
             root.Children.Add(reload);
         }
+        if (month is not null && !wide)
+        {
+            DockPanel.SetDock(month, Dock.Top);
+            root.Children.Add(month);
+        }
+        root.Children.Add(wide ? blocks : _cards.Scroll(blocks, _scrolled, "calendar"));
 
         var frame = _cards.Frame(root);
         if (wide) frame.Width = double.NaN;
+        else frame.Height = s.Height;
         ShowScaled(frame, s.Size);
     }
 
@@ -148,7 +163,6 @@ public class CalendarWindow : WidgetWindow
         var panel = new StackPanel();
         panel.Children.Add(header);
         panel.Children.Add(grid);
-        if (_selected is { } chosen) panel.Children.Add(DayDetails(chosen));
         return _cards.Tile(panel);
     }
 
@@ -180,6 +194,7 @@ public class CalendarWindow : WidgetWindow
         var cell = Flat(content, () =>
         {
             _selected = _selected == day ? null : day;
+            _scrolled.Clear(); // the day appears at the top
             Render();
         });
         cell.Margin = new Thickness(1);

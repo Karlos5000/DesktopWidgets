@@ -7,6 +7,10 @@
             <ColumnDefinition Width="24"/>
             <ColumnDefinition/>
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
         <StackPanel>
             <TextBlock Text="Google Kalender" FontWeight="SemiBold" Margin="0,0,0,6"/>
@@ -20,7 +24,7 @@
                 <StackPanel x:Name="GoogleCalendars"/>
             </ScrollViewer>
             <TextBlock x:Name="GoogleHint" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
-                       Text="console.cloud.google.com → Projekt → 'Google Calendar API' aktivieren → Anmeldedaten → OAuth-Client vom Typ 'Desktop-App'. Beim Anmelden warnt Google, weil die App nicht überprüft ist ('Erweitert' → fortfahren)."/>
+                       Text="console.cloud.google.com → Projekt → 'Google Calendar API' und 'Google Tasks API' aktivieren → Anmeldedaten → OAuth-Client vom Typ 'Desktop-App'. Beim Anmelden warnt Google, weil die App nicht überprüft ist ('Erweitert' → fortfahren)."/>
         </StackPanel>
 
         <StackPanel Grid.Column="2">
@@ -35,7 +39,38 @@
             <TextBlock x:Name="OutlookHint" Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"
                        Text="portal.azure.com → App-Registrierungen → neue App für persönliche Konten → Plattform 'Mobil- und Desktopanwendungen' mit http://localhost. Kein Schlüssel nötig."/>
             <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,16,0,0"
-                       Text="Angemeldet wird im Browser; das Widget sieht kein Passwort. Angezeigt werden die Kalender des Kontos, neue Termine kommen in den Hauptkalender. Ohne Konto gehen Termine auf diesem PC."/>
+                       Text="Angemeldet wird im Browser; das Widget sieht kein Passwort. Angezeigt werden die Kalender des Kontos, neue Termine kommen in den Hauptkalender. Aufgaben: wer sich vorher angemeldet hat, meldet sich einmal ab und neu an."/>
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,18,0,0">
+            <TextBlock Text="Nextcloud (Aufgaben und Notizen)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Server-Adresse" Margin="0,0,0,4"/>
+                    <TextBox x:Name="NextcloudServerBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Benutzername" Margin="0,0,0,4"/>
+                    <TextBox x:Name="NextcloudUserBox"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="App-Passwort" Margin="0,0,0,4"/>
+                    <PasswordBox x:Name="NextcloudPasswordBox"/>
+                </StackPanel>
+            </Grid>
+            <DockPanel Margin="0,10,0,0">
+                <Button x:Name="NextcloudButton" Padding="10,2" VerticalAlignment="Top"/>
+                <TextBlock x:Name="NextcloudStatus" Foreground="Gray" TextWrapping="Wrap" Margin="10,2,0,0"/>
+            </DockPanel>
+            <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Text="App-Passwort: in Nextcloud unter Einstellungen → Sicherheit erzeugen (dort auch widerrufbar). Mit http:// statt https:// geht das Passwort unverschlüsselt durchs Netz."/>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -62,6 +62,50 @@ internal sealed class Cards(Look look)
         Focusable = false,
     };
 
+    private static readonly Style ThinBar = (Style)XamlReader.Parse(
+        """
+        <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="ScrollBar">
+            <Setter Property="Width" Value="4"/>
+            <Setter Property="MinWidth" Value="4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="#80808080" CornerRadius="2"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        """);
+
+    // places remembers how far each area was scrolled.
+    public ScrollViewer Scroll(UIElement content, Dictionary<string, double> places, string key)
+    {
+        var viewer = new ScrollViewer
+        {
+            Content = content,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            Focusable = false,
+        };
+        viewer.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)] = ThinBar;
+        viewer.ScrollToVerticalOffset(places.GetValueOrDefault(key));
+        viewer.ScrollChanged += (_, e) =>
+        {
+            if (e.VerticalChange != 0) places[key] = e.VerticalOffset;
+        };
+        return viewer;
+    }
+
     public TextBlock Text(string text, double size, bool muted = false,
         TextAlignment align = TextAlignment.Left) => new()
     {

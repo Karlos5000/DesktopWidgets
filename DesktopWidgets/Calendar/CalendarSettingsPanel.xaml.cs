@@ -32,6 +32,8 @@ public partial class CalendarSettingsPanel : UserControl
         BirthdaysShownBox.IsChecked = settings.ShowBirthdays;
         DaysBox.SelectedIndex = Math.Max(0, Array.IndexOf(Days, settings.Days));
         ReminderBox.SelectedIndex = Math.Max(0, Array.IndexOf(Reminders, settings.ReminderMinutes));
+        HeightSlider.Value = settings.Height;
+        HeightLabel.Text = $"Höhe (vertikal): {settings.Height}";
         ShowLists();
 
         // Attached after the initial values, so opening the window saves nothing.
@@ -41,6 +43,13 @@ public partial class CalendarSettingsPanel : UserControl
             box.Click += (_, _) => Apply();
         DaysBox.SelectionChanged += (_, _) => Apply();
         ReminderBox.SelectionChanged += (_, _) => Apply();
+
+        HeightSlider.ValueChanged += (_, _) =>
+        {
+            CalendarSettings.Current.Height = (int)HeightSlider.Value;
+            HeightLabel.Text = $"Höhe (vertikal): {CalendarSettings.Current.Height}";
+            CalendarSettings.Current.Save();
+        };
 
         AddBirthdayButton.Click += (_, _) => AddBirthday();
         RemoveBirthdayButton.Click += (_, _) =>

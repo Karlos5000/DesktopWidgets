@@ -24,13 +24,16 @@ public record CalendarInfo(string Key, string Name);
 // A new appointment, in local time. All-day: End is the day after the last day.
 public record NewEvent(string Title, string Location, DateTime Start, DateTime End, bool AllDay);
 
-public record Endpoints(Service Service, string Authorize, string Token, string Api, string Scope, string RedirectHost)
+public record Endpoints(Service Service, string Authorize, string Token, string Api, string Tasks, string Scope,
+    string RedirectHost)
 {
     public static readonly Endpoints Google = new(Service.Google,
         "https://accounts.google.com/o/oauth2/v2/auth",
         "https://oauth2.googleapis.com/token",
         "https://www.googleapis.com/calendar/v3",
-        "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+        "https://tasks.googleapis.com/tasks/v1",
+        "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly "
+        + "https://www.googleapis.com/auth/tasks",
         "127.0.0.1");
 
     // Private Microsoft accounts (outlook.com, hotmail.com, ...).
@@ -38,13 +41,15 @@ public record Endpoints(Service Service, string Authorize, string Token, string 
         "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize",
         "https://login.microsoftonline.com/consumers/oauth2/v2.0/token",
         "https://graph.microsoft.com/v1.0/me",
-        "offline_access https://graph.microsoft.com/Calendars.ReadWrite",
+        "https://graph.microsoft.com/v1.0/me/todo",
+        "offline_access https://graph.microsoft.com/Calendars.ReadWrite https://graph.microsoft.com/Tasks.ReadWrite",
         "localhost");
 }
 
 // Sign-in (OAuth with PKCE, no password passes through the app) and the calendars of one account.
-public sealed class CloudCalendar(Endpoints endpoints, string clientId, string clientSecret, string refreshToken, HttpClient http)
+public sealed partial class CloudCalendar(Endpoints endpoints, string clientId, string clientSecret, string refreshToken, HttpClient http)
 {
+    private readonly SemaphoreSlim _renewing = new(1);
     private string _access = "";
     private DateTime _expires;
 
@@ -141,13 +146,21 @@ public sealed class CloudCalendar(Endpoints endpoints, string clientId, string c
 
     private async Task<JsonNode?> SendAsync(HttpMethod method, string url, JsonNode? body = null)
     {
-        if (_access == "" || DateTime.UtcNow >= _expires)
+        await _renewing.WaitAsync();
+        try
         {
-            var token = await TokenAsync(endpoints, clientId, clientSecret, http,
-                ("grant_type", "refresh_token"), ("refresh_token", RefreshToken));
-            _access = (string)token["access_token"]!;
-            _expires = DateTime.UtcNow.AddSeconds(((int?)token["expires_in"] ?? 3600) - 60);
-            RefreshToken = (string?)token["refresh_token"] ?? RefreshToken;
+            if (_access == "" || DateTime.UtcNow >= _expires)
+            {
+                var token = await TokenAsync(endpoints, clientId, clientSecret, http,
+                    ("grant_type", "refresh_token"), ("refresh_token", RefreshToken));
+                _access = (string)token["access_token"]!;
+                _expires = DateTime.UtcNow.AddSeconds(((int?)token["expires_in"] ?? 3600) - 60);
+                RefreshToken = (string?)token["refresh_token"] ?? RefreshToken;
+            }
+        }
+        finally
+        {
+            _renewing.Release();
         }
 
         using var request = new HttpRequestMessage(method, url);
@@ -162,7 +175,7 @@ public sealed class CloudCalendar(Endpoints endpoints, string clientId, string c
             string? message = null;
             try { message = (string?)JsonNode.Parse(text)?["error"]?["message"]; }
             catch (JsonException) { }
-            throw new HttpRequestException(message ?? $"Fehler {(int)response.StatusCode}");
+            throw new HttpRequestException(message ?? $"Fehler {(int)response.StatusCode}", null, response.StatusCode);
         }
         return text == "" ? null : JsonNode.Parse(text);
     }
@@ -174,7 +187,7 @@ public sealed class CloudCalendar(Endpoints endpoints, string clientId, string c
         for (var url = first; url is not null;)
         {
             var page = (await SendAsync(HttpMethod.Get, url))!;
-            items.AddRange(page[Google ? "items" : "value"]!.AsArray().OfType<JsonNode>());
+            items.AddRange(page[Google ? "items" : "value"]?.AsArray().OfType<JsonNode>() ?? []);
             url = Google
                 ? (string?)page["nextPageToken"] is { } next ? $"{first}&pageToken={Uri.EscapeDataString(next)}" : null
                 : (string?)page["@odata.nextLink"];

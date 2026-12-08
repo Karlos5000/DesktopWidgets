@@ -1,0 +1,23 @@
+<UserControl x:Class="DesktopWidgets.Notes.NoteSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Ausrichtung" Margin="0,0,0,4"/>
+            <ComboBox x:Name="LayoutBox"/>
+            <TextBlock Text="Look" Margin="0,12,0,4"/>
+            <ComboBox x:Name="LookBox"/>
+            <TextBlock x:Name="HeightLabel" Margin="0,12,0,4"/>
+            <Slider x:Name="HeightSlider" Minimum="220" Maximum="1100" TickFrequency="10" IsSnapToTickEnabled="True"/>
+        </StackPanel>
+
+        <TextBlock Grid.Column="2" Foreground="Gray" TextWrapping="Wrap"
+                   Text="Die Notizen kommen aus der Nextcloud-App 'Notizen'; Konto im Tab 'Konten'. Auf dem Desktop stehen nur die Titel, der Text erscheint erst beim Öffnen und wird nicht auf diesem PC gespeichert. Löschen geht im geöffneten Notizfenster, nach Rückfrage."/>
+    </Grid>
+</UserControl>

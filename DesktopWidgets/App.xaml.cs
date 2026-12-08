@@ -2,6 +2,8 @@ using System.IO;
 using System.Windows;
 using DesktopWidgets.Agenda;
 using DesktopWidgets.Clocks;
+using DesktopWidgets.Notes;
+using DesktopWidgets.Todos;
 using DesktopWidgets.Weather;
 using Forms = System.Windows.Forms;
 
@@ -24,6 +26,8 @@ public partial class App : Application
         ("Uhr", false, () => new ClockWindow()),
         ("Wetter", false, () => new WeatherWindow()),
         ("Kalender", true, () => new CalendarWindow()),
+        ("Aufgaben", true, () => new TodoWindow()),
+        ("Notizen", true, () => new NoteWindow()),
     ];
 
     private readonly Dictionary<string, WidgetWindow> _open = [];
@@ -57,6 +61,7 @@ public partial class App : Application
 
         Alerts.Start();
         CalendarService.Start();
+        TodoService.Start();
 
         menu.Items.Add(new Forms.ToolStripSeparator());
         var pin = new Forms.ToolStripMenuItem("Positionen fixieren") { CheckOnClick = true };
