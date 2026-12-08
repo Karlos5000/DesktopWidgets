@@ -33,3 +33,7 @@ Installer bauen und als GitHub-Release veröffentlichen:
 
 [Open-Meteo](https://open-meteo.com) (CC BY 4.0), [GeoSphere Austria](https://data.hub.geosphere.at) (CC BY 4.0),
 Deutscher Wetterdienst via [Bright Sky](https://brightsky.dev), METAR von [aviationweather.gov](https://aviationweather.gov).
+
+## Lizenz
+
+[MIT](LICENSE)
