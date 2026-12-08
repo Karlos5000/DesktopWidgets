@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+publish/
+releases/
+
+# Local notes and agent files stay private.
+MEMORY.md
+AGENTS.md
+CLAUDE.md
+.claude/

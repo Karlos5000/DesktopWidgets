@@ -1,0 +1,125 @@
+using System.Windows.Controls;
+using System.Windows.Threading;
+
+namespace DesktopWidgets.Weather;
+
+public class WeatherWindow : WidgetWindow
+{
+    private readonly DispatcherTimer _timer = new();
+    private Forecast? _forecast;
+    private Air? _air;
+    private string _status = "Lade …";
+    private string _source = SourceKey();
+    private int _generation;
+    private bool _closed;
+
+    protected override double Corner => StationSettings.Current.Look == Look.Lcd ? 7 : 14;
+
+    public WeatherWindow() : base("position-weather", defaultTop: 160)
+    {
+        Title = "Weather";
+
+        var settings = new MenuItem { Header = "Einstellungen …" };
+        settings.Click += (_, _) => SettingsWindow.Open();
+        ContextMenu!.Items.Insert(0, settings);
+
+        Render();
+        StationSettings.Current.Changed += OnSettingsChanged;
+        Appearance.Changed += Render;
+        _timer.Tick += async (_, _) => await RefreshAsync();
+        Loaded += async (_, _) => await RefreshAsync();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _timer.Stop();
+            StationSettings.Current.Changed -= OnSettingsChanged;
+            Appearance.Changed -= Render;
+        };
+    }
+
+    // What the data depends on. Everything else only changes the display.
+    private static string SourceKey()
+    {
+        var s = StationSettings.Current;
+        return $"{s.Latitude};{s.Longitude};{s.StationId}";
+    }
+
+    private async void OnSettingsChanged()
+    {
+        if (_source == SourceKey())
+        {
+            Render();
+            return;
+        }
+        // New place or station: never show old numbers under the new name.
+        _source = SourceKey();
+        _forecast = null;
+        _air = null;
+        _status = "Lade …";
+        Render();
+        await RefreshAsync();
+    }
+
+    private void Render() =>
+        Content = StationView.Build(StationSettings.Current, _forecast, _air, _status);
+
+    private async Task RefreshAsync()
+    {
+        // Stopped while requests are running, so they never pile up.
+        _timer.Stop();
+        var generation = ++_generation;
+        var settings = StationSettings.Current;
+        var (lat, lon, id, name) = (settings.Latitude, settings.Longitude, settings.StationId, settings.StationName);
+
+        var forecastTask = WeatherApi.GetForecastAsync(lat, lon);
+        var airTask = WeatherApi.GetAirAsync(lat, lon);
+        var observationTask = Stations.ObserveAsync(id);
+        var forecast = await forecastTask;
+        var air = await airTask;
+        var observation = await observationTask;
+
+        // Switched off, or another place was chosen while the requests were running.
+        if (_closed || generation != _generation) return;
+
+        var status = $"Stand {DateTime.Now:HH:mm} · Open-Meteo.com";
+        if (id != "")
+        {
+            // A station that stopped reporting must not pass as current.
+            if (observation is not null && DateTime.UtcNow - observation.TimeUtc < TimeSpan.FromMinutes(90))
+            {
+                if (forecast is not null) forecast = forecast with { Now = Merge(forecast.Now, observation) };
+                var credit = id.Split(':')[0] switch
+                {
+                    "GS" => "GeoSphere Austria",
+                    "DWD" => "DWD (Bright Sky)",
+                    _ => "METAR (NOAA)",
+                };
+                status += $"\nMessung: {name}, {observation.TimeUtc.ToLocalTime():HH:mm} · {credit}";
+            }
+            else
+            {
+                status += $"\nStation {name} liefert nichts, zeige Modellwerte";
+            }
+        }
+
+        // Keep the last values on failure and retry soon (e.g. no network yet after boot).
+        _forecast = forecast ?? _forecast;
+        _air = air ?? _air;
+        _status = forecast is null ? "Abruf fehlgeschlagen, neuer Versuch in 1 min" : status;
+        Render();
+        _timer.Interval = TimeSpan.FromMinutes(forecast is null ? 1 : 15);
+        _timer.Start();
+    }
+
+    // Measured values replace the model; gaps in the measurement keep the model value.
+    private static Current Merge(Current model, Observation o) => model with
+    {
+        Temp = o.Temp ?? model.Temp,
+        Humidity = o.Humidity ?? model.Humidity,
+        DewPoint = o.DewPoint ?? model.DewPoint,
+        Pressure = o.Pressure ?? model.Pressure,
+        Wind = o.Wind ?? model.Wind,
+        WindDirection = o.WindDirection ?? model.WindDirection,
+        Gusts = o.Gusts ?? model.Gusts,
+    };
+}

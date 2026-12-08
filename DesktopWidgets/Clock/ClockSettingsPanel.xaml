@@ -1,0 +1,57 @@
+<UserControl x:Class="DesktopWidgets.Clocks.ClockSettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+            <ColumnDefinition Width="24"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel>
+            <TextBlock Text="Weltzeit: Stadt oder Land hinzufügen" FontWeight="SemiBold" Margin="0,0,0,6"/>
+            <DockPanel>
+                <Button x:Name="SearchButton" DockPanel.Dock="Right" Content="Suchen" Padding="10,2" Margin="6,0,0,0"/>
+                <TextBox x:Name="SearchBox" Padding="2"/>
+            </DockPanel>
+            <ListBox x:Name="ResultsBox" Height="110" Margin="0,6,0,0"/>
+            <TextBlock x:Name="SearchStatus" Foreground="Gray" Margin="0,2,0,0"/>
+            <TextBlock Text="Angezeigte Orte" Margin="0,10,0,4"/>
+            <ListBox x:Name="ZonesBox" Height="110" DisplayMemberPath="Name"/>
+            <Button x:Name="RemoveZoneButton" Content="Entfernen" Padding="10,2" Margin="0,6,0,0" HorizontalAlignment="Left"/>
+
+            <TextBlock Text="Wecker" FontWeight="SemiBold" Margin="0,16,0,6"/>
+            <StackPanel Orientation="Horizontal">
+                <TextBox x:Name="AlarmTimeBox" Width="60" Text="07:00" Padding="2"/>
+                <CheckBox x:Name="DailyBox" Content="täglich" IsChecked="True" Margin="10,0" VerticalAlignment="Center"/>
+                <Button x:Name="AddAlarmButton" Content="Hinzufügen" Padding="10,2"/>
+            </StackPanel>
+            <ListBox x:Name="AlarmsBox" Height="100" Margin="0,6,0,0"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                <Button x:Name="ToggleAlarmButton" Content="Ein/Aus" Padding="10,2"/>
+                <Button x:Name="RemoveAlarmButton" Content="Entfernen" Padding="10,2" Margin="6,0,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="AlarmStatus" Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="Klingelt nur, solange die Widget-App läuft und der PC wach ist."/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Look" Margin="0,0,0,4"/>
+            <ComboBox x:Name="LookBox"/>
+
+            <TextBlock Text="Anzeigen" Margin="0,14,0,4"/>
+            <CheckBox x:Name="SecondsBox" Content="Sekunden" Margin="0,2"/>
+            <CheckBox x:Name="CalendarBox" Content="Kalenderwoche &amp; Feiertag (Österreich)" Margin="0,2"/>
+            <CheckBox x:Name="StopwatchBox" Content="Stoppuhr" Margin="0,2"/>
+            <CheckBox x:Name="TimerBox" Content="Timer" Margin="0,2"/>
+            <CheckBox x:Name="AlarmsShownBox" Content="Weckerliste" Margin="0,2"/>
+
+            <TextBlock Text="Countdown" Margin="0,14,0,4"/>
+            <ComboBox x:Name="CountdownBox"/>
+            <TextBlock Text="Countdown nach Land" Margin="0,12,0,4"/>
+            <ComboBox x:Name="CountryBox" DisplayMemberPath="Value" SelectedValuePath="Key"/>
+            <TextBlock Foreground="Gray" TextWrapping="Wrap" Margin="0,4,0,0"
+                       Text="Das Land bestimmt das Weihnachtsdatum. Ist ein Ort dieses Landes bei der Weltzeit, zählt der Countdown in dessen Zeitzone."/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,293 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+
+namespace DesktopWidgets.Weather;
+
+// Builds the widget content. One layout for both looks, only the theme differs.
+public class StationView
+{
+    internal record Theme(Brush Frame, Brush Tile, Brush Text, Brush Muted, Brush Footer, FontFamily Font,
+        FontWeight Weight, double Corner, Brush? Border);
+
+    private static Brush Hex(string hex)
+    {
+        var brush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        brush.Freeze();
+        return brush;
+    }
+
+    internal static readonly Theme Modern = new(
+        Hex("#CC1E1E1E"), Hex("#18FFFFFF"), Brushes.White, Hex("#B3FFFFFF"), Hex("#80FFFFFF"),
+        new FontFamily("Segoe UI"), FontWeights.Normal, 10, null);
+
+    internal static readonly Theme Lcd = new(
+        Hex("#F22B2F2C"), Hex("#FFB4C4A4"), Hex("#FF17211A"), Hex("#FF41503F"), Hex("#FF9AA692"),
+        new FontFamily("Cascadia Mono, Consolas"), FontWeights.SemiBold, 3, Hex("#FF6E7C66"));
+
+    internal const double VerticalWidth = 316;
+
+    private static readonly CultureInfo De = CultureInfo.GetCultureInfo("de-AT");
+
+    private readonly StationSettings _settings;
+    private readonly Theme _theme;
+    private readonly bool _wide;
+
+    private StationView(StationSettings settings)
+    {
+        _settings = settings;
+        _theme = settings.Look == Look.Lcd ? Lcd : Modern;
+        _wide = settings.Layout == Layout.Horizontal;
+    }
+
+    public static UIElement Build(StationSettings settings, Forecast? forecast, Air? air, string status) =>
+        new StationView(settings).Build(forecast, air, status);
+
+    private UIElement Build(Forecast? forecast, Air? air, string status)
+    {
+        var root = new StackPanel();
+
+        if (forecast is null)
+        {
+            root.Children.Add(Tile(Text("Wetter wird geladen …", 15)));
+        }
+        else
+        {
+            var top = new StackPanel { Orientation = _wide ? Orientation.Horizontal : Orientation.Vertical };
+            top.Children.Add(NowBlock(forecast.Now));
+            if (_settings.ShowStation) top.Children.Add(StationBlock(forecast.Now));
+            if (_settings.ShowSun) top.Children.Add(SunBlock(forecast));
+            if (_settings.ShowMoon) top.Children.Add(MoonBlock());
+            if (_settings.ShowAir) top.Children.Add(AirBlock(air));
+            root.Children.Add(top);
+
+            if (_settings.ShowHourly) root.Children.Add(HourlyBlock(forecast.Hours));
+            root.Children.Add(DaysBlock(forecast.Days.Take(_settings.Days).ToList()));
+        }
+
+        var footer = Text(status, 10);
+        footer.Foreground = _theme.Footer;
+        footer.Margin = new Thickness(6, 4, 6, 0);
+        // Must not widen the widget in the horizontal layout.
+        footer.TextWrapping = TextWrapping.Wrap;
+        root.Children.Add(footer);
+
+        var frame = new Border
+        {
+            Background = Appearance.Frame(((SolidColorBrush)_theme.Frame).Color),
+            CornerRadius = new CornerRadius(_theme.Corner + 4),
+            Padding = new Thickness(8),
+            Child = root,
+        };
+        // Vertical: fixed width. Horizontal: as wide as the content needs.
+        if (!_wide) frame.Width = VerticalWidth;
+        return frame;
+    }
+
+    private FrameworkElement NowBlock(Current now)
+    {
+        var line = Row(Icon(now.Code, now.IsDay, 64), Text($"{Format(now.Temp)}°", 46, light: true));
+        line.HorizontalAlignment = HorizontalAlignment.Center;
+        return Tile(Column(
+            Text(_settings.Place, 12, muted: true),
+            line,
+            Text(WeatherIcons.Describe(now.Code), 14, align: TextAlignment.Center),
+            Text($"Gefühlt {Format(now.Feels)}°", 12, muted: true, align: TextAlignment.Center)), minWidth: 190);
+    }
+
+    private FrameworkElement StationBlock(Current now)
+    {
+        var trend = now.PressureChange3h switch
+        {
+            null => "",
+            > 1 => " ↗",
+            < -1 => " ↘",
+            _ => " →",
+        };
+        return Tile(Pairs(2,
+            ("Feuchte", $"{Format(now.Humidity)} %"),
+            ("Taupunkt", $"{Format(now.DewPoint)}°"),
+            ("Luftdruck", $"{Format(now.Pressure)} hPa{trend}"),
+            ("Wind", $"{Format(now.Wind)} km/h"),
+            ("Böen", $"{Format(now.Gusts)} km/h"),
+            ("Windrichtung", Compass(now.WindDirection))), minWidth: 230);
+    }
+
+    private FrameworkElement SunBlock(Forecast forecast)
+    {
+        var today = forecast.Days[0];
+        return Tile(Pairs(_wide ? 1 : 3,
+            ("Aufgang", today.Sunrise?.ToString("HH:mm") ?? "–"),
+            ("Untergang", today.Sunset?.ToString("HH:mm") ?? "–"),
+            ("UV jetzt/max", $"{Format(forecast.Now.Uv)} / {Format(today.UvMax)}")), minWidth: 110);
+    }
+
+    private FrameworkElement MoonBlock()
+    {
+        var now = DateTime.UtcNow;
+        var phase = MoonPhase.Fraction(now);
+        var color = _settings.Icons == IconStyle.Color;
+        var lit = !color ? _theme.Text : _theme == Lcd ? Hex("#FF8A7B3A") : Hex("#FFF5DE8A");
+        var dark = !color ? Brushes.Transparent : _theme == Lcd ? Hex("#FF8E9A86") : Hex("#FF4A5568");
+        var icon = MoonPhase.Icon(phase, _settings.Latitude < 0, 56, dark, lit, color ? dark : _theme.Text);
+        icon.Margin = new Thickness(0, 2, 0, 4);
+
+        string Date(double target) => MoonPhase.Next(now, target).ToLocalTime().ToString("d. MMM", De);
+
+        return Tile(Column(
+            icon,
+            Text(MoonPhase.Name(phase), 12, align: TextAlignment.Center),
+            Text($"{Format(MoonPhase.Illumination(phase) * 100)} % beleuchtet", 10, muted: true, align: TextAlignment.Center),
+            Text($"Vollmond {Date(0.5)}", 10, muted: true, align: TextAlignment.Center),
+            Text($"Neumond {Date(0)}", 10, muted: true, align: TextAlignment.Center)), minWidth: 140);
+    }
+
+    private FrameworkElement AirBlock(Air? air)
+    {
+        if (air is null) return Tile(Text("Luftdaten fehlen", 12, muted: true), minWidth: 150);
+
+        // European Air Quality Index bands.
+        var quality = air.Aqi switch
+        {
+            null => "–",
+            <= 20 => "Gut",
+            <= 40 => "Ok",
+            <= 60 => "Mäßig",
+            <= 80 => "Schlecht",
+            <= 100 => "Sehr schlecht",
+            _ => "Extrem",
+        };
+
+        var known = air.Pollen.Where(p => p.Value is not null).ToList();
+        var active = known.Where(p => p.Value >= 1).OrderByDescending(p => p.Value).ToList();
+        var pollen = known.Count == 0 ? "keine Daten"
+            : active.Count == 0 ? "keine Belastung"
+            : string.Join("\n", active.Select(p => $"{p.Name} {Format(p.Value)}/m³"));
+
+        return Tile(Pairs(1,
+            ("Luftqualität", $"{quality} ({Format(air.Aqi)})"),
+            ("PM2,5 / PM10", $"{Format(air.Pm25)} / {Format(air.Pm10)}"),
+            ("Pollen", pollen)), minWidth: 150);
+    }
+
+    // Every third hour of the next 24.
+    private FrameworkElement HourlyBlock(IReadOnlyList<Hour> hours)
+    {
+        var cells = new UniformGrid { Rows = 1 };
+        for (var i = 3; i <= 24 && i < hours.Count; i += 3)
+        {
+            var hour = hours[i];
+            cells.Children.Add(Column(
+                Text($"{hour.Time:HH}h", 11, muted: true, align: TextAlignment.Center),
+                Icon(hour.Code, hour.IsDay, _wide ? 34 : 28),
+                Text($"{Format(hour.Temp)}°", 14, align: TextAlignment.Center),
+                Text($"{Format(hour.Rain)}%", 10, muted: true, align: TextAlignment.Center)));
+        }
+        return Tile(cells);
+    }
+
+    private FrameworkElement DaysBlock(IReadOnlyList<Day> days)
+    {
+        string Name(Day day) => day == days[0] ? "Heute" : day.Date.ToString("ddd d.", De);
+
+        if (_wide)
+        {
+            var columns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+            foreach (var day in days)
+            {
+                var column = Column(
+                    Text(Name(day), 12, muted: true, align: TextAlignment.Center),
+                    Icon(day.Code, true, 36),
+                    Text($"{Format(day.Max)}°", 15, align: TextAlignment.Center),
+                    Text($"{Format(day.Min)}°", 13, muted: true, align: TextAlignment.Center),
+                    Text($"{Format(day.Rain)}%", 10, muted: true, align: TextAlignment.Center));
+                column.Width = 58;
+                columns.Children.Add(column);
+            }
+            return Tile(columns);
+        }
+
+        var rows = new StackPanel();
+        foreach (var day in days)
+        {
+            var row = new Grid();
+            foreach (var width in new[] { 80, 40, 50, 50, 50 })
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(width) });
+            FrameworkElement[] parts =
+            [
+                Text(Name(day), 13),
+                Icon(day.Code, true, 28),
+                Text($"{Format(day.Max)}°", 14, align: TextAlignment.Right),
+                Text($"{Format(day.Min)}°", 14, muted: true, align: TextAlignment.Right),
+                Text($"{Format(day.Rain)}%", 11, muted: true, align: TextAlignment.Right),
+            ];
+            for (var i = 0; i < parts.Length; i++)
+            {
+                Grid.SetColumn(parts[i], i);
+                row.Children.Add(parts[i]);
+            }
+            rows.Children.Add(row);
+        }
+        return Tile(rows);
+    }
+
+    private static string Format(double? value) =>
+        value is { } v ? Math.Round(v, MidpointRounding.AwayFromZero).ToString("0", De) : "–";
+
+    private static string Compass(double? degrees) => degrees is { } d
+        ? new[] { "N", "NO", "O", "SO", "S", "SW", "W", "NW" }[(int)Math.Round(d / 45) % 8]
+        : "–";
+
+    private Image Icon(int code, bool day, double size) =>
+        WeatherIcons.Create(code, day, size, _settings.Icons, _theme.Text, onLight: _theme == Lcd);
+
+    private TextBlock Text(string text, double size, bool muted = false,
+        TextAlignment align = TextAlignment.Left, bool light = false) => new()
+    {
+        Text = text,
+        FontSize = size,
+        FontFamily = _theme.Font,
+        FontWeight = light && _theme == Modern ? FontWeights.Light : _theme.Weight,
+        Foreground = muted ? _theme.Muted : _theme.Text,
+        TextAlignment = align,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    private Border Tile(UIElement child, double minWidth = 0) => new()
+    {
+        Background = _theme.Tile,
+        BorderBrush = _theme.Border,
+        BorderThickness = new Thickness(_theme.Border is null ? 0 : 1),
+        CornerRadius = new CornerRadius(_theme.Corner),
+        Padding = new Thickness(10, 8, 10, 8),
+        Margin = new Thickness(3),
+        MinWidth = _wide ? minWidth : 0,
+        Child = child,
+    };
+
+    // Label above value, arranged in a grid with the given number of columns.
+    private UniformGrid Pairs(int columns, params (string Label, string Value)[] pairs)
+    {
+        var grid = new UniformGrid { Columns = columns, VerticalAlignment = VerticalAlignment.Center };
+        foreach (var (label, value) in pairs)
+        {
+            var cell = Column(Text(label, 10, muted: true), Text(value, 14));
+            cell.Margin = new Thickness(0, 2, 6, 2);
+            grid.Children.Add(cell);
+        }
+        return grid;
+    }
+
+    private static StackPanel Column(params UIElement[] children) => Stack(Orientation.Vertical, children);
+
+    private static StackPanel Row(params UIElement[] children) => Stack(Orientation.Horizontal, children);
+
+    private static StackPanel Stack(Orientation orientation, UIElement[] children)
+    {
+        var panel = new StackPanel { Orientation = orientation };
+        foreach (var child in children) panel.Children.Add(child);
+        return panel;
+    }
+}
