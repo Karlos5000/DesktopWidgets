@@ -11,21 +11,30 @@ namespace DesktopWidgets;
 
 // Live blur of the wallpaper behind one widget. Only reads from the wallpaper window,
 // so whatever draws the desktop (also animated wallpapers) stays untouched.
+// Taking that picture is the expensive part, so widgets above each other share one.
 public sealed class Backdrop : IDisposable
 {
     private static readonly TimeSpan Moving = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan Still = TimeSpan.FromSeconds(2);
 
+    private static readonly DispatcherTimer Timer = new() { Interval = Moving };
+    private static readonly List<Backdrop> Active = [];
+    // Buffer for the shared picture, as large as the biggest column of widgets.
+    private static IntPtr _dc, _dib, _oldDib, _pixels;
+    private static int _shotWidth, _shotHeight;
+
+    static Backdrop() => Timer.Tick += (_, _) => Tick();
+
     private readonly Window _window;
     private readonly Image _image;
     private readonly Func<double> _corner;
-    private readonly DispatcherTimer _timer = new() { Interval = Moving };
 
-    private IntPtr _dc, _dib, _oldDib, _pixels, _wallpaper;
+    private IntPtr _wallpaper;
     private byte[] _last = [], _current = [], _small = [], _scratch = [];
     private WriteableBitmap? _bitmap;
     private int _width, _height, _factor, _drawnStrength;
     private bool _animated;
+    private Rect32 _self;
     private Rect _clip;
     private double _clipCorner;
 
@@ -34,7 +43,6 @@ public sealed class Backdrop : IDisposable
         _window = window;
         _image = image;
         _corner = corner;
-        _timer.Tick += (_, _) => Update();
     }
 
     // Call after the blur setting changed and once the window exists.
@@ -42,45 +50,80 @@ public sealed class Backdrop : IDisposable
     {
         if (Appearance.Blur == 0)
         {
-            _timer.Stop();
+            Dispose();
             _image.Source = null;
-            Release();
             return;
         }
-        _timer.Start();
-        Update();
+        if (!Active.Contains(this)) Active.Add(this);
+        Timer.Start();
+        Tick();
     }
 
-    private void Update()
+    private static void Tick()
+    {
+        var seen = Active.Where(b => b.Look()).ToList();
+        // A still wallpaper needs only an occasional look (e.g. after it was changed or a widget moved).
+        // While everything is covered, the pace stays as it was.
+        if (seen.Count > 0) Timer.Interval = seen.Any(b => b._animated) ? Moving : Still;
+
+        // One picture per column of widgets: a single one across the whole screen would be mostly waste.
+        foreach (var group in seen.GroupBy(b => b._wallpaper))
+        {
+            List<Backdrop> column = [];
+            var right = 0;
+            foreach (var widget in group.OrderBy(b => b._self.Left))
+            {
+                if (column.Count > 0 && widget._self.Left > right + 100)
+                {
+                    Capture(group.Key, column);
+                    column = [];
+                }
+                right = column.Count == 0 ? widget._self.Right : Math.Max(right, widget._self.Right);
+                column.Add(widget);
+            }
+            Capture(group.Key, column);
+        }
+    }
+
+    // Is there anything to draw for this widget, and on which wallpaper?
+    private bool Look()
     {
         var hwnd = new WindowInteropHelper(_window).Handle;
-        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out var self) || !IsSeen(hwnd, self)) return;
+        if (hwnd == IntPtr.Zero || !GetWindowRect(hwnd, out _self) || !IsSeen(hwnd, _self)) return false;
 
-        var center = new Point32 { X = (self.Left + self.Right) / 2, Y = (self.Top + self.Bottom) / 2 };
-        if (!Contains(_wallpaper, center))
-        {
-            _wallpaper = FindWallpaper(center, out _animated);
-            if (_wallpaper == IntPtr.Zero) return;
-        }
-        // A still wallpaper needs only an occasional look (e.g. after it was changed or the widget moved).
-        _timer.Interval = _animated ? Moving : Still;
-        GetWindowRect(_wallpaper, out var wall);
+        var center = new Point32 { X = (_self.Left + _self.Right) / 2, Y = (_self.Top + _self.Bottom) / 2 };
+        if (!Contains(_wallpaper, center)) _wallpaper = FindWallpaper(center, out _animated);
+        return _wallpaper != IntPtr.Zero;
+    }
 
-        // The picture is blurred at reduced size: much cheaper and just as soft.
-        Allocate(self.Right - self.Left, self.Bottom - self.Top, Appearance.Blur <= 15 ? 2 : 4);
+    private static void Capture(IntPtr wallpaper, List<Backdrop> widgets)
+    {
+        var left = widgets.Min(b => b._self.Left);
+        var top = widgets.Min(b => b._self.Top);
+        AllocateShot(widgets.Max(b => b._self.Right) - left, widgets.Max(b => b._self.Bottom) - top);
 
-        SetViewportOrgEx(_dc, wall.Left - self.Left, wall.Top - self.Top, IntPtr.Zero);
-        var ok = PrintWindow(_wallpaper, _dc, 2 /* PW_RENDERFULLCONTENT */);
+        GetWindowRect(wallpaper, out var wall);
+        SetViewportOrgEx(_dc, wall.Left - left, wall.Top - top, IntPtr.Zero);
+        var ok = PrintWindow(wallpaper, _dc, 2 /* PW_RENDERFULLCONTENT */);
         SetViewportOrgEx(_dc, 0, 0, IntPtr.Zero);
         if (!ok)
         {
-            _wallpaper = IntPtr.Zero;
+            foreach (var widget in widgets) widget._wallpaper = IntPtr.Zero;
             return;
         }
         GdiFlush();
+        foreach (var widget in widgets) widget.Draw(widget._self.Left - left, widget._self.Top - top);
+    }
+
+    // x, y: where this widget is inside the shared picture.
+    private void Draw(int x, int y)
+    {
+        // The picture is blurred at reduced size: much cheaper and just as soft.
+        Allocate(_self.Right - _self.Left, _self.Bottom - _self.Top, Appearance.Blur <= 15 ? 2 : 4);
+        for (var row = 0; row < _height; row++)
+            Marshal.Copy(_pixels + ((y + row) * _shotWidth + x) * 4, _current, row * _width * 4, _width * 4);
 
         // Unchanged picture and strength: nothing to redraw.
-        Marshal.Copy(_pixels, _current, 0, _current.Length);
         if (_image.Source is not null && _drawnStrength == Appearance.Blur && _current.AsSpan().SequenceEqual(_last)) return;
         (_last, _current) = (_current, _last);
         _drawnStrength = Appearance.Blur;
@@ -182,10 +225,27 @@ public sealed class Backdrop : IDisposable
     // Buffers are reused until the size changes.
     private void Allocate(int width, int height, int factor)
     {
-        if (_dc != IntPtr.Zero && width == _width && height == _height && factor == _factor) return;
+        if (_bitmap is not null && width == _width && height == _height && factor == _factor) return;
 
-        Release();
         (_width, _height, _factor) = (width, height, factor);
+        _last = new byte[width * height * 4];
+        _current = new byte[width * height * 4];
+        int w = (width + factor - 1) / factor, h = (height + factor - 1) / factor;
+        _small = new byte[w * h * 4];
+        _scratch = new byte[w * h * 4];
+        _bitmap = new WriteableBitmap(w, h, 96, 96, PixelFormats.Bgr32, null);
+        _image.Source = null;
+        _image.Clip = null;
+    }
+
+    private static void AllocateShot(int width, int height)
+    {
+        // Only grows, so columns of different size do not reallocate every tick.
+        if (_dc != IntPtr.Zero && width <= _shotWidth && height <= _shotHeight) return;
+
+        (width, height) = (Math.Max(width, _shotWidth), Math.Max(height, _shotHeight));
+        ReleaseShot();
+        (_shotWidth, _shotHeight) = (width, height);
         var info = new BitmapInfoHeader
         {
             Size = Marshal.SizeOf<BitmapInfoHeader>(),
@@ -197,31 +257,26 @@ public sealed class Backdrop : IDisposable
         _dc = CreateCompatibleDC(IntPtr.Zero);
         _dib = CreateDIBSection(_dc, ref info, 0, out _pixels, IntPtr.Zero, 0);
         _oldDib = SelectObject(_dc, _dib);
-        _last = new byte[width * height * 4];
-        _current = new byte[width * height * 4];
-        int w = (width + factor - 1) / factor, h = (height + factor - 1) / factor;
-        _small = new byte[w * h * 4];
-        _scratch = new byte[w * h * 4];
-        _bitmap = new WriteableBitmap(w, h, 96, 96, PixelFormats.Bgr32, null);
-        _image.Source = null;
-        _image.Clip = null;
     }
 
-    private void Release()
+    private static void ReleaseShot()
     {
         if (_dc == IntPtr.Zero) return;
         SelectObject(_dc, _oldDib);
         DeleteObject(_dib);
         DeleteDC(_dc);
         _dc = IntPtr.Zero;
-        _bitmap = null;
-        _last = _current = _small = _scratch = [];
+        _shotWidth = _shotHeight = 0;
     }
 
     public void Dispose()
     {
-        _timer.Stop();
-        Release();
+        Active.Remove(this);
+        _bitmap = null;
+        _last = _current = _small = _scratch = [];
+        if (Active.Count > 0) return;
+        Timer.Stop();
+        ReleaseShot();
     }
 
     [StructLayout(LayoutKind.Sequential)]
