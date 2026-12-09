@@ -120,7 +120,7 @@ public class MonitorWindow : WidgetWindow
             {
                 var card = i;
                 var name = _probe.GpuNames[i].Replace("NVIDIA ", "").Replace("GeForce ", "").Replace("AMD ", "");
-                updates.Add(Value(cards, name, "gpu" + card, x => $"{x.Gpus[card]:0} %"));
+                updates.Add(Value(cards, name, "gpu" + card, x => x.GpuTemps[card] >= 0 ? $"{x.Gpus[card]:0} % | {x.GpuTemps[card]} °C" : $"{x.Gpus[card]:0} %"));
                 updates.Add(Value(cards, "VRAM", "vram" + card,
                     x => $"{Size(x.GpuMemory[card])} / {Size(_probe.GpuMemoryTotals[card])}"));
             }
@@ -156,12 +156,16 @@ public class MonitorWindow : WidgetWindow
         {
             var system = new StackPanel();
             var (_, up) = Line(system, L.T("Laufzeit", "Uptime"), "–");
-            var (_, bin) = Line(system, L.T("Papierkorb", "Recycle bin"), "–");
+            var (binName, bin) = Line(system, L.T("Papierkorb", "Recycle bin"), "–");
+            var binRow = (DockPanel)binName.Parent;
+            binRow.Background = Brushes.Transparent; // the empty gaps take the click as well
+            binRow.Cursor = System.Windows.Input.Cursors.Hand;
+            binRow.MouseLeftButtonUp += (_, _) => BinMenu(binRow);
             updates.Add(_ =>
             {
                 var t = TimeSpan.FromMilliseconds(Environment.TickCount64);
                 up.Text = t.TotalDays >= 1 ? $"{(int)t.TotalDays} d {t.Hours} h" : $"{t.Hours} h {t.Minutes} min";
-                bin.Text = _bin.Items < 0 ? "–" : _bin.Items == 0 ? L.T("leer", "empty") : $"{Size(_bin.Size)} · {_bin.Items}";
+                bin.Text = _bin.Items < 0 ? "–" : _bin.Items == 0 ? L.T("leer", "empty") : $"{Size(_bin.Size)} | {_bin.Items}";
             });
             tiles.Add(system);
         }
@@ -234,6 +238,31 @@ public class MonitorWindow : WidgetWindow
         row.Children.Add(left);
         parent.Children.Add(row);
         return (left, right);
+    }
+
+    // A full bin asks what to do, an empty one just opens.
+    private void BinMenu(UIElement row)
+    {
+        if (_bin.Items <= 0)
+        {
+            OpenBin();
+            return;
+        }
+        var open = new MenuItem { Header = L.T("Öffnen", "Open") };
+        open.Click += (_, _) => OpenBin();
+        var empty = new MenuItem { Header = L.T("Leeren …", "Empty …") };
+        empty.Click += (_, _) => EmptyBin();
+        new ContextMenu { Items = { open, empty }, PlacementTarget = row, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom, IsOpen = true };
+    }
+
+    private static void OpenBin() =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", "shell:RecycleBinFolder") { UseShellExecute = true });
+
+    // Windows asks for confirmation itself.
+    private async void EmptyBin()
+    {
+        await Task.Run(() => Probe.EmptyRecycleBin());
+        _drivesAt = DateTime.MinValue; // read the bin again at the next tick
     }
 
     private void ShowDrives()

@@ -9,13 +9,16 @@ public record Program(string Name, double Cpu, long Memory);
 
 // Percentages are 0–100, rates are bytes per second.
 public record Sample(double Cpu, long MemoryUsed, long MemoryTotal, double Down, double Up,
-    double[] Gpus, long[] GpuMemory, List<Program> TopCpu, List<Program> TopMemory);
+    double[] Gpus, long[] GpuMemory, int[] GpuTemps, List<Program> TopCpu, List<Program> TopMemory);
 
 // Reads the numbers straight from Windows. No admin rights, no extra packages.
 public sealed class Probe : IDisposable
 {
     public string[] GpuNames { get; }
     public long[] GpuMemoryTotals { get; } // dedicated video memory
+
+    // Handles of the NVIDIA driver per card, zero where it knows nothing of the card.
+    private IntPtr[] _nvml = [];
 
     private readonly List<string> _luids = []; // as they appear in the counter names
     private IntPtr _query, _counter, _memoryCounter;
@@ -36,6 +39,7 @@ public sealed class Probe : IDisposable
         GpuNames = cards.Select(c => c.Name).ToArray();
         GpuMemoryTotals = cards.Select(c => c.Memory).ToArray();
         _luids.AddRange(cards.Select(c => c.Luid));
+        _nvml = Nvml.Open(GpuNames);
         if (PdhOpenQuery(null, IntPtr.Zero, out _query) == 0)
         {
             if (PdhAddEnglishCounter(_query, @"\GPU Engine(*)\Utilization Percentage", IntPtr.Zero, out _counter) != 0)
@@ -51,6 +55,8 @@ public sealed class Probe : IDisposable
     public void Dispose()
     {
         NetworkChange.NetworkAddressChanged -= _networkChanged;
+        Nvml.Close(_nvml);
+        _nvml = [];
         if (_query != IntPtr.Zero) PdhCloseQuery(_query);
         _query = _counter = _memoryCounter = IntPtr.Zero;
         Marshal.FreeHGlobal(_buffer);
@@ -83,6 +89,7 @@ public sealed class Probe : IDisposable
         var gpus = new double[GpuNames.Length];
         var gpuMemory = new long[GpuNames.Length];
         if (gpu) Graphics(gpus, gpuMemory);
+        var gpuTemps = gpu ? Nvml.Temperatures(_nvml) : new int[GpuNames.Length];
 
         List<Program> topCpu = [], topMemory = [];
         if (programs) (topCpu, topMemory) = Programs(seconds);
@@ -90,7 +97,7 @@ public sealed class Probe : IDisposable
 
         if (!usable) return null;
         return new Sample(Math.Clamp(cpu, 0, 100), (long)(memory.TotalPhys - memory.AvailPhys), (long)memory.TotalPhys,
-            downRate, upRate, gpus, gpuMemory, topCpu, topMemory);
+            downRate, upRate, gpus, gpuMemory, gpuTemps, topCpu, topMemory);
     }
 
     // Adapters with a gateway only: virtual switches would count the same traffic twice.
@@ -249,7 +256,13 @@ public sealed class Probe : IDisposable
         return SHQueryRecycleBinW(null, ref info) == 0 ? (info.Bytes, info.Items) : (0, 0);
     }
 
-    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    // Windows shows its own confirmation and progress.
+    public static void EmptyRecycleBin() => SHEmptyRecycleBinW(IntPtr.Zero, null, 0);
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHEmptyRecycleBinW(IntPtr window, string? root, uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
     private struct RecycleBinInfo
     {
         public uint Size;
