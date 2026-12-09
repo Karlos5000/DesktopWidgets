@@ -6,6 +6,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using DesktopWidgets.Music;
+using Windows.Foundation;
+using Windows.Media.Devices;
 
 namespace DesktopWidgets.Clocks;
 
@@ -59,6 +61,7 @@ public static class Alerts
 
     public static void Start()
     {
+        AlarmLog.Watch();
         Ticker.Tick += (_, _) => Check();
         Ticker.Start();
     }
@@ -86,6 +89,7 @@ public static class Alerts
             // Passed since the last check. After a long sleep only recent alarms still ring.
             if (_checked < due && due <= now && now - due < TimeSpan.FromMinutes(10))
             {
+                AlarmLog.Write($"alarm {alarm.Time} is due, {(now - due).TotalSeconds:0} s late, radio: {alarm.Radio?.Name ?? "none"}");
                 Ring(L.T($"Wecker {alarm.Time}", $"Alarm {alarm.Time}"), radio: alarm.Radio);
                 if (!alarm.Daily)
                 {
@@ -167,6 +171,7 @@ public static class Alerts
 
         void PlaySound()
         {
+            AlarmLog.Write("playing the alarm sound");
             if (sound is null) SystemSounds.Exclamation.Play();
             else if (loop) sound.PlayLooping();
             else sound.Play();
@@ -176,7 +181,12 @@ public static class Alerts
         window.ThemeMode = ThemeMode.System;
 #pragma warning restore WPF0001
         _ringing++;
-        window.Closed += (_, _) => _ringing--;
+        window.Closed += (_, _) =>
+        {
+            _ringing--;
+            AlarmLog.Write("window closed");
+        };
+        _ = LogStateAsync($"ring: {text}");
         Wake.Hold(true);
         Wake.ScreenOn();
         window.Show();
@@ -190,15 +200,16 @@ public static class Alerts
 
         RadioAlarm?.Invoke();
         RadioAlarm += window.Close;
-        player = new RadioPlayer();
+        var radioPlayer = player = new RadioPlayer();
         // From quiet to the set volume within half a minute.
         var step = 0;
         void Louder() => player.Volume = (int)Math.Ceiling(ClockSettings.Current.AlarmVolume * Math.Min(++step, 30) / 30.0);
         rise.Tick += (_, _) => Louder();
-        player.TitleChanged += () => song.Text = $"{radio.Name} · {player.Title}";
-        player.Changed += () =>
+        radioPlayer.TitleChanged += () => song.Text = $"{radio.Name} · {radioPlayer.Title}";
+        radioPlayer.Changed += () =>
         {
-            if (player.State != RadioState.Failed) return;
+            AlarmLog.Write($"radio: {radioPlayer.State}");
+            if (radioPlayer.State != RadioState.Failed) return;
             // No internet or station gone: never oversleep, ring the usual way.
             rise.Stop();
             song.Text = L.T($"{radio.Name} nicht erreichbar", $"{radio.Name} not reachable");
@@ -209,6 +220,33 @@ public static class Alerts
         };
         Louder();
         rise.Start();
-        player.Play(radio);
+
+        // Just out of standby the network and the speakers may need a moment.
+        var started = false;
+        void Begin()
+        {
+            started = true;
+            radioPlayer.Play(radio);
+        }
+        // A sound device that appears or changes while it rings: the stream starts again on it.
+        TypedEventHandler<object, DefaultAudioRenderDeviceChangedEventArgs> moved = (_, _) => window.Dispatcher.BeginInvoke(() =>
+        {
+            if (started && radioPlayer.State != RadioState.Failed) Begin();
+        });
+        MediaDevice.DefaultAudioRenderDeviceChanged += moved;
+        window.Closed += (_, _) => MediaDevice.DefaultAudioRenderDeviceChanged -= moved;
+        _ = WaitAndBeginAsync();
+
+        async Task WaitAndBeginAsync()
+        {
+            for (var waited = 0; waited < 30 && !(AlarmLog.HasNetwork && AlarmLog.HasSoundDevice); waited++)
+            {
+                if (waited == 0) AlarmLog.Write("waiting for network and sound device");
+                await Task.Delay(1000);
+            }
+            if (window.IsLoaded && !started) Begin();
+        }
     }
+
+    private static async Task LogStateAsync(string what) => AlarmLog.Write($"{what} ({await AlarmLog.StateAsync()})");
 }
