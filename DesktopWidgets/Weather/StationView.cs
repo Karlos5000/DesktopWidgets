@@ -10,7 +10,7 @@ namespace DesktopWidgets.Weather;
 public class StationView
 {
     internal record Theme(Brush Frame, Brush Tile, Brush Text, Brush Muted, Brush Footer, FontFamily Font,
-        FontWeight Weight, double Corner, Brush? Border);
+        FontWeight Weight, double Corner, Brush? Border, Look Kind, bool Light, Brush? FrameBorder = null, Color? FrameTop = null);
 
     private static Brush Hex(string hex)
     {
@@ -21,11 +21,91 @@ public class StationView
 
     internal static readonly Theme Modern = new(
         Hex("#CC1E1E1E"), Hex("#18FFFFFF"), Brushes.White, Hex("#B3FFFFFF"), Hex("#80FFFFFF"),
-        new FontFamily("Segoe UI"), FontWeights.Normal, 10, null);
+        new FontFamily("Segoe UI"), FontWeights.Normal, 10, null, Look.Modern, false);
 
     internal static readonly Theme Lcd = new(
         Hex("#F22B2F2C"), Hex("#FFB4C4A4"), Hex("#FF17211A"), Hex("#FF41503F"), Hex("#FF9AA692"),
-        new FontFamily("Cascadia Mono, Consolas"), FontWeights.SemiBold, 3, Hex("#FF6E7C66"));
+        new FontFamily("Cascadia Mono, Consolas"), FontWeights.SemiBold, 3, Hex("#FF6E7C66"), Look.Lcd, true);
+
+    // Smoked glass: see-through, a lighter top, a bright edge. The blur behind it does the rest.
+    internal static readonly Theme Glass = new(
+        Hex("#660E1420"), Gradient("#2EFFFFFF", "#0AFFFFFF", 90), Brushes.White, Hex("#D0FFFFFF"), Hex("#99FFFFFF"),
+        new FontFamily("Segoe UI Variable Display, Segoe UI"), FontWeights.Normal, 14, Hex("#38FFFFFF"), Look.Glass, false,
+        Gradient("#B0FFFFFF", "#18FFFFFF", 45), (Color)ColorConverter.ConvertFromString("#702A3550"));
+
+    private static Brush Gradient(string from, string to, double angle)
+    {
+        var brush = new LinearGradientBrush((Color)ColorConverter.ConvertFromString(from),
+            (Color)ColorConverter.ConvertFromString(to), angle);
+        brush.Freeze();
+        return brush;
+    }
+
+    internal static Theme ThemeFor(Look look)
+    {
+        var theme = look switch { Look.Lcd => Lcd, Look.Glass => Glass, _ => Modern };
+        return Appearance.Accent is { } accent ? Tinted(theme, accent) : theme;
+    }
+
+    private static Color Mix(Color a, Color b, double toB, byte alpha = 255) => Color.FromArgb(alpha,
+        (byte)Math.Round(a.R + (b.R - a.R) * toB), (byte)Math.Round(a.G + (b.G - a.G) * toB), (byte)Math.Round(a.B + (b.B - a.B) * toB));
+
+    private static Brush Solid(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    // The same look in the chosen colour. Text turns dark on a light colour.
+    private static Theme Tinted(Theme theme, Color accent)
+    {
+        var white = Colors.White;
+        var black = Colors.Black;
+        if (theme.Kind == Look.Lcd)
+        {
+            return theme with
+            {
+                Frame = Solid(Mix(accent, black, 0.35, 0xF2)),
+                Tile = Solid(Mix(accent, white, 0.6)),
+                Text = Solid(Mix(accent, black, 0.85)),
+                Muted = Solid(Mix(accent, black, 0.6)),
+                Footer = Solid(Mix(accent, white, 0.35)),
+                Border = Solid(Mix(accent, black, 0.4)),
+            };
+        }
+
+        var light = (0.299 * accent.R + 0.587 * accent.G + 0.114 * accent.B) / 255 > 0.6;
+        var alpha = ((SolidColorBrush)theme.Frame).Color.A;
+        var glass = theme.Kind == Look.Glass;
+        return theme with
+        {
+            Light = light,
+            Frame = Solid(Color.FromArgb(alpha, accent.R, accent.G, accent.B)),
+            FrameTop = glass ? Mix(accent, white, 0.2, 0x70) : null,
+            Tile = glass
+                ? (light ? Gradient("#26000000", "#08000000", 90) : theme.Tile)
+                : Hex(light ? "#14000000" : "#18FFFFFF"),
+            Text = light ? Hex("#FF111111") : Brushes.White,
+            Muted = Hex(light ? "#B3000000" : glass ? "#D0FFFFFF" : "#B3FFFFFF"),
+            Footer = Hex(light ? "#80000000" : glass ? "#99FFFFFF" : "#80FFFFFF"),
+            Border = glass ? Hex(light ? "#38000000" : "#38FFFFFF") : null,
+            FrameBorder = glass ? (light ? Hex("#50000000") : theme.FrameBorder) : null,
+        };
+    }
+
+    // Corner of the window frame, also what the blur behind it is cut to.
+    internal static double FrameCorner(Look look) => look switch { Look.Lcd => 7, Look.Glass => 18, _ => 14 };
+
+    internal static Brush FrameBackground(Theme theme)
+    {
+        var color = ((SolidColorBrush)theme.Frame).Color;
+        if (theme.FrameTop is not { } top) return Appearance.Frame(color);
+        var brush = new LinearGradientBrush(((SolidColorBrush)Appearance.Frame(top)).Color,
+            ((SolidColorBrush)Appearance.Frame(color)).Color, 90);
+        brush.Freeze();
+        return brush;
+    }
 
     internal const double VerticalWidth = 316;
 
@@ -38,7 +118,7 @@ public class StationView
     private StationView(StationSettings settings)
     {
         _settings = settings;
-        _theme = settings.Look == Look.Lcd ? Lcd : Modern;
+        _theme = ThemeFor(settings.Look);
         _wide = settings.Layout == Layout.Horizontal;
     }
 
@@ -81,7 +161,9 @@ public class StationView
 
         var frame = new Border
         {
-            Background = Appearance.Frame(((SolidColorBrush)_theme.Frame).Color),
+            Background = FrameBackground(_theme),
+            BorderBrush = _theme.FrameBorder,
+            BorderThickness = new Thickness(_theme.FrameBorder is null ? 0 : 1),
             CornerRadius = new CornerRadius(_theme.Corner + 4),
             Padding = new Thickness(8),
             Child = root,
@@ -176,8 +258,8 @@ public class StationView
         var now = DateTime.UtcNow;
         var phase = MoonPhase.Fraction(now);
         var color = _settings.Icons == IconStyle.Color;
-        var lit = !color ? _theme.Text : _theme == Lcd ? Hex("#FF8A7B3A") : Hex("#FFF5DE8A");
-        var dark = !color ? Brushes.Transparent : _theme == Lcd ? Hex("#FF8E9A86") : Hex("#FF4A5568");
+        var lit = !color ? _theme.Text : _theme.Kind == Look.Lcd ? Hex("#FF8A7B3A") : _theme.Light ? Hex("#FF8A7B3A") : Hex("#FFF5DE8A");
+        var dark = !color ? Brushes.Transparent : _theme.Kind == Look.Lcd ? Hex("#FF8E9A86") : _theme.Light ? Hex("#FF9AA3B0") : Hex("#FF4A5568");
         var icon = MoonPhase.Icon(phase, _settings.Latitude < 0, 56, dark, lit, color ? dark : _theme.Text);
         icon.Margin = new Thickness(0, 2, 0, 4);
 
@@ -288,7 +370,7 @@ public class StationView
         : "–";
 
     private Image Icon(int code, bool day, double size) =>
-        WeatherIcons.Create(code, day, size, _settings.Icons, _theme.Text, onLight: _theme == Lcd);
+        WeatherIcons.Create(code, day, size, _settings.Icons, _theme.Text, onLight: _theme.Light);
 
     private TextBlock Text(string text, double size, bool muted = false,
         TextAlignment align = TextAlignment.Left, bool light = false) => new()
@@ -296,7 +378,7 @@ public class StationView
         Text = text,
         FontSize = size,
         FontFamily = _theme.Font,
-        FontWeight = light && _theme == Modern ? FontWeights.Light : _theme.Weight,
+        FontWeight = light && _theme.Kind != Look.Lcd ? FontWeights.Light : _theme.Weight,
         Foreground = muted ? _theme.Muted : _theme.Text,
         TextAlignment = align,
         VerticalAlignment = VerticalAlignment.Center,

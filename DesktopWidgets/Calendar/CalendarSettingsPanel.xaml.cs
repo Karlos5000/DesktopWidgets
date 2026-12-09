@@ -16,7 +16,7 @@ public partial class CalendarSettingsPanel : UserControl
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         DaysBox.ItemsSource = Days.Select(d => L.T($"{d} Tage", $"{d} days")).ToList();
         ReminderBox.ItemsSource = Reminders.Select(m => m switch
         {

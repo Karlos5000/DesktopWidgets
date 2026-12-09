@@ -27,8 +27,8 @@ All widgets live in one tray icon. Right-click it to switch widgets on and off, 
 - **Music:** shows and controls what plays in Spotify, the browser or other players; search internet radio stations (radio-browser.info) or add your own stream address, with the current song title if the station sends it
 - **Radio alarm:** every alarm can play a favourite station instead of the alarm sound, slowly getting louder; if the station is not reachable, the normal sound rings. Alarms set a wake timer for standby (Windows has to allow it)
 - **Launcher:** icons for programs, folders, files and web pages; groups, adjustable size, drag and drop onto the widget; can be used as a thin bar
-- **System monitor:** CPU, RAM, graphics cards with video memory, network, drives and the programs with the most load; bars or curves
-- Looks "Modern" and "LCD", adjustable live blur, size of each widget 50–150 %, positions can be locked
+- **System monitor:** CPU, RAM, graphics cards with video memory, network, drives, programs with the most load, uptime and recycle bin; bars or curves
+- Looks "Modern", "LCD" and "Glass", one base colour for all widgets (hex or colour picker), adjustable live blur, size of each widget 50–150 %, positions can be locked
 - Calendar, tasks, notes, music and launcher keep an adjustable height (the content scrolls), so widgets line up neatly
 - Language: English or German, switch under Settings → General (the first start follows the Windows language)
 

@@ -94,6 +94,13 @@
             <Slider x:Name="BlurSlider" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
             <TextBlock x:Name="TintLabel" Margin="0,12,0,4"/>
             <Slider x:Name="TintSlider" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"/>
+            <TextBlock Text="{l:Tr 'Grundfarbe', 'Base colour'}" Margin="0,12,0,4"/>
+            <StackPanel Orientation="Horizontal">
+                <Border x:Name="AccentSwatch" Width="28" Height="28" CornerRadius="4" BorderBrush="Gray" BorderThickness="1" Margin="0,0,8,0"/>
+                <TextBox x:Name="AccentBox" Width="90" MaxLength="7" VerticalContentAlignment="Center" ToolTip="#RRGGBB"/>
+                <Button x:Name="AccentPick" Content="{l:Tr 'Wählen …', 'Pick …'}" Padding="12,3" Margin="8,0,0,0"/>
+                <Button x:Name="AccentReset" Content="{l:Tr 'Standard', 'Default'}" Padding="12,3" Margin="8,0,0,0"/>
+            </StackPanel>
 
             <TextBlock Text="{l:Tr 'Größe', 'Size'}" Foreground="Gray" Margin="0,24,0,8"/>
             <TextBlock x:Name="ClockSizeLabel" Margin="0,0,0,4"/>

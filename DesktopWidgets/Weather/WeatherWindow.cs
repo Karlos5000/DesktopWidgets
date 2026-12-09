@@ -14,7 +14,7 @@ public class WeatherWindow : WidgetWindow
     private int _generation;
     private bool _closed;
 
-    protected override double Corner => StationSettings.Current.Look == Look.Lcd ? 7 : 14;
+    protected override double Corner => StationView.FrameCorner(StationSettings.Current.Look);
 
     public WeatherWindow() : base("position-weather", defaultTop: 160)
     {

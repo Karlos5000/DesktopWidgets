@@ -13,6 +13,7 @@
         <CheckBox x:Name="GpuBox" Content="{l:Tr 'Grafikkarten', 'Graphics cards'}" Margin="0,2"/>
         <CheckBox x:Name="NetworkBox" Content="{l:Tr 'Netzwerk', 'Network'}" Margin="0,2"/>
         <CheckBox x:Name="DrivesBox" Content="{l:Tr 'Laufwerke', 'Drives'}" Margin="0,2"/>
+        <CheckBox x:Name="SystemBox" Content="{l:Tr 'Laufzeit und Papierkorb', 'Uptime and recycle bin'}" Margin="0,2"/>
         <CheckBox x:Name="ProgramsBox" Content="{l:Tr 'Programme mit der meisten Last', 'Programs with the most load'}" Margin="0,2"/>
     </StackPanel>
 </UserControl>

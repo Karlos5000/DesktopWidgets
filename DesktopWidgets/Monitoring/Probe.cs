@@ -242,6 +242,24 @@ public sealed class Probe : IDisposable
         return drives;
     }
 
+    // Size and number of files in the recycle bin of all drives.
+    public static (long Size, long Items) RecycleBin()
+    {
+        var info = new RecycleBinInfo { Size = (uint)Marshal.SizeOf<RecycleBinInfo>() };
+        return SHQueryRecycleBinW(null, ref info) == 0 ? (info.Bytes, info.Items) : (0, 0);
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct RecycleBinInfo
+    {
+        public uint Size;
+        public long Bytes;
+        public long Items;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern int SHQueryRecycleBinW(string? root, ref RecycleBinInfo info);
+
     // Real graphics cards (no software renderer), with the id Windows uses in the counter names.
     private static List<(string Name, string Luid, long Memory)> GraphicsCards()
     {

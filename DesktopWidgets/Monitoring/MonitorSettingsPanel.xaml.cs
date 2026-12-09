@@ -13,7 +13,7 @@ public partial class MonitorSettingsPanel : UserControl
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         CurveBox.ItemsSource = new[] { L.T("Balken", "Bars"), L.T("Verlaufskurve (1 Minute)", "Curves (1 minute)") };
         LayoutBox.SelectedIndex = (int)Settings.Layout;
         LookBox.SelectedIndex = (int)Settings.Look;
@@ -22,12 +22,13 @@ public partial class MonitorSettingsPanel : UserControl
         NetworkBox.IsChecked = Settings.ShowNetwork;
         DrivesBox.IsChecked = Settings.ShowDrives;
         ProgramsBox.IsChecked = Settings.ShowPrograms;
+        SystemBox.IsChecked = Settings.ShowSystem;
 
         // Attached after the initial values, so opening the window saves nothing.
         LayoutBox.SelectionChanged += (_, _) => Apply();
         LookBox.SelectionChanged += (_, _) => Apply();
         CurveBox.SelectionChanged += (_, _) => Apply();
-        foreach (var box in new[] { GpuBox, NetworkBox, DrivesBox, ProgramsBox })
+        foreach (var box in new[] { GpuBox, NetworkBox, DrivesBox, ProgramsBox, SystemBox })
             box.Click += (_, _) => Apply();
     }
 
@@ -40,6 +41,7 @@ public partial class MonitorSettingsPanel : UserControl
         Settings.ShowNetwork = NetworkBox.IsChecked == true;
         Settings.ShowDrives = DrivesBox.IsChecked == true;
         Settings.ShowPrograms = ProgramsBox.IsChecked == true;
+        Settings.ShowSystem = SystemBox.IsChecked == true;
         Settings.Save();
     }
 }

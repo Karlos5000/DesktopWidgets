@@ -17,7 +17,7 @@ public partial class ClockSettingsPanel : UserControl
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         CountdownBox.ItemsSource = new[] { L.T("Aus", "Off"), L.T("Weihnachten", "Christmas"), L.T("Silvester", "New Year"), L.T("Beide", "Both") };
         CountryBox.ItemsSource = SettingsWindow.Countries().Where(c => c.Key != "").ToList();
 

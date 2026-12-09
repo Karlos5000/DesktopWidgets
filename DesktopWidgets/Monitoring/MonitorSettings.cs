@@ -28,6 +28,7 @@ public class MonitorSettings
     public bool ShowGpu { get; set; } = true;
     public bool ShowNetwork { get; set; } = true;
     public bool ShowDrives { get; set; } = true;
+    public bool ShowSystem { get; set; } = true;
     public bool ShowPrograms { get; set; } = true;
 
     public void Save()

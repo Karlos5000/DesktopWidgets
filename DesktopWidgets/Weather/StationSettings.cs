@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 namespace DesktopWidgets.Weather;
 
 public enum Layout { Horizontal, Vertical }
-public enum Look { Modern, Lcd }
+public enum Look { Modern, Lcd, Glass }
 public enum IconStyle { Color, Lines }
 
 // Saved choices. Only place and station affect what is downloaded.

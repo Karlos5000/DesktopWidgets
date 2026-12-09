@@ -14,6 +14,7 @@ public class MonitorWindow : WidgetWindow
     private readonly Dictionary<string, List<double>> _history = [];
     private List<(string Name, long Used, long Total)> _drives = [];
     private DateTime _drivesAt;
+    private (long Size, long Items) _bin = (0, -1); // not read yet
     private bool _reading, _readingDrives, _closed;
 
     private Cards _cards = new(Look.Modern);
@@ -53,7 +54,7 @@ public class MonitorWindow : WidgetWindow
 
     private async void Update()
     {
-        if (MonitorSettings.Current.ShowDrives && DateTime.UtcNow - _drivesAt > TimeSpan.FromSeconds(30)) UpdateDrives();
+        if ((MonitorSettings.Current.ShowDrives || MonitorSettings.Current.ShowSystem) && DateTime.UtcNow - _drivesAt > TimeSpan.FromSeconds(30)) UpdateDrives();
         if (_reading) return;
         _reading = true;
         var s = MonitorSettings.Current;
@@ -84,7 +85,7 @@ public class MonitorWindow : WidgetWindow
         if (_readingDrives) return;
         _readingDrives = true;
         _drivesAt = DateTime.UtcNow;
-        _drives = await Task.Run(Probe.Drives);
+        (_drives, _bin) = await Task.Run(() => (Probe.Drives(), Probe.RecycleBin()));
         _readingDrives = false;
         if (!_closed) ShowDrives();
     }
@@ -149,6 +150,20 @@ public class MonitorWindow : WidgetWindow
             updates.Add(Ranking(programs, "Top CPU", x => x.TopCpu, p => $"{p.Cpu:0} %"));
             updates.Add(Ranking(programs, "Top RAM", x => x.TopMemory, p => Size(p.Memory)));
             tiles.Add(programs);
+        }
+
+        if (s.ShowSystem)
+        {
+            var system = new StackPanel();
+            var (_, up) = Line(system, L.T("Laufzeit", "Uptime"), "–");
+            var (_, bin) = Line(system, L.T("Papierkorb", "Recycle bin"), "–");
+            updates.Add(_ =>
+            {
+                var t = TimeSpan.FromMilliseconds(Environment.TickCount64);
+                up.Text = t.TotalDays >= 1 ? $"{(int)t.TotalDays} d {t.Hours} h" : $"{t.Hours} h {t.Minutes} min";
+                bin.Text = _bin.Items < 0 ? "–" : _bin.Items == 0 ? L.T("leer", "empty") : $"{Size(_bin.Size)} · {_bin.Items}";
+            });
+            tiles.Add(system);
         }
 
         _show = sample =>

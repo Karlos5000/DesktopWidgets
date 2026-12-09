@@ -177,7 +177,7 @@ public class CalendarWindow : WidgetWindow
     private Button DayCell(DateTime day, bool inMonth, bool holiday, bool appointment, bool birthday)
     {
         var isToday = day == DateTime.Today;
-        var color = isToday ? (_cards.Theme == StationView.Lcd ? _cards.Theme.Tile : Brushes.Black) : _cards.Theme.Text;
+        var color = isToday ? (_cards.Theme.Kind == Look.Lcd ? _cards.Theme.Tile : _cards.Theme.Light ? Brushes.White : Brushes.Black) : _cards.Theme.Text;
 
         var number = _cards.Text($"{day.Day}", 12, muted: !inMonth, align: TextAlignment.Center);
         if (isToday) number.Foreground = color;

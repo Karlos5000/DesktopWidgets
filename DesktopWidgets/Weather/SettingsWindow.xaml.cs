@@ -37,7 +37,7 @@ public partial class SettingsWindow : Window
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         IconsBox.ItemsSource = new[] { L.T("Farbig", "Colour"), L.T("Linien (einfarbig)", "Lines (one colour)") };
 
         DaysSlider.Maximum = StationSettings.MaxDays;
@@ -64,6 +64,31 @@ public partial class SettingsWindow : Window
         BlurSlider.Value = Appearance.Blur;
         TintSlider.Value = Appearance.Tint;
         ShowAppearance();
+        ShowAccent();
+        AccentBox.TextChanged += (_, _) =>
+        {
+            // Only a complete colour counts; it applies while typing.
+            if (AccentBox.IsKeyboardFocusWithin && Appearance.TryParse(AccentBox.Text, out var typed) && AccentBox.Text.Trim().TrimStart('#').Length is 3 or 6)
+            {
+                Appearance.SetAccent(typed);
+                AccentSwatch.Background = new System.Windows.Media.SolidColorBrush(typed);
+            }
+        };
+        AccentBox.LostKeyboardFocus += (_, _) => ShowAccent();
+        AccentReset.Click += (_, _) =>
+        {
+            Appearance.SetAccent(null);
+            ShowAccent();
+        };
+        AccentPick.Click += (_, _) =>
+        {
+            var start = Appearance.Accent ?? System.Windows.Media.Color.FromRgb(0x1E, 0x1E, 0x1E);
+            if (ColorPicker.Ask(this, start) is { } picked)
+            {
+                Appearance.SetAccent(picked);
+                ShowAccent();
+            }
+        };
         BlurSlider.ValueChanged += (_, _) => SetAppearance();
         TintSlider.ValueChanged += (_, _) => SetAppearance();
 
@@ -168,6 +193,13 @@ public partial class SettingsWindow : Window
     {
         Appearance.Set((int)BlurSlider.Value, (int)TintSlider.Value);
         ShowAppearance();
+    }
+
+    private void ShowAccent()
+    {
+        var accent = Appearance.Accent;
+        AccentBox.Text = accent is { } c ? Appearance.Hex(c) : "";
+        AccentSwatch.Background = accent is { } d ? new System.Windows.Media.SolidColorBrush(d) : System.Windows.Media.Brushes.Transparent;
     }
 
     private void ShowAppearance()

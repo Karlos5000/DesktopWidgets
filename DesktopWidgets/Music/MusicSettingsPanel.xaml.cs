@@ -13,7 +13,7 @@ public partial class MusicSettingsPanel : UserControl
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         LayoutBox.SelectedIndex = (int)settings.Layout;
         LookBox.SelectedIndex = (int)settings.Look;
         HeightSlider.Value = settings.Height;

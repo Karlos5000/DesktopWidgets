@@ -18,7 +18,7 @@ public partial class LauncherSettingsPanel : UserControl
 
         // Index order matches the enums.
         LayoutBox.ItemsSource = new[] { "Horizontal", L.T("Vertikal", "Vertical") };
-        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station") };
+        LookBox.ItemsSource = new[] { L.T("Moderne Karten", "Modern cards"), L.T("LCD-Station", "LCD station"), L.T("Glas", "Glass") };
         LayoutBox.SelectedIndex = (int)Settings.Layout;
         LookBox.SelectedIndex = (int)Settings.Look;
         ColumnsSlider.Value = Settings.Columns;

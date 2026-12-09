@@ -9,14 +9,16 @@ namespace DesktopWidgets;
 // Frame, cards and texts in the style of the weather station, for the newer widgets.
 internal sealed class Cards(Look look)
 {
-    public StationView.Theme Theme { get; } = look == Look.Lcd ? StationView.Lcd : StationView.Modern;
+    public StationView.Theme Theme { get; } = StationView.ThemeFor(look);
 
-    public double Corner => Theme == StationView.Lcd ? 7 : 14;
+    public double Corner => StationView.FrameCorner(look);
 
     public Border Frame(UIElement content) => new()
     {
         Width = StationView.VerticalWidth,
-        Background = Appearance.Frame(((SolidColorBrush)Theme.Frame).Color),
+        Background = StationView.FrameBackground(Theme),
+        BorderBrush = Theme.FrameBorder,
+        BorderThickness = new Thickness(Theme.FrameBorder is null ? 0 : 1),
         CornerRadius = new CornerRadius(Corner),
         Padding = new Thickness(8),
         Child = content,

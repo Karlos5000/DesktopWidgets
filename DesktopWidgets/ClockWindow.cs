@@ -19,7 +19,7 @@ public class ClockWindow : WidgetWindow
     private readonly List<Action<DateTime>> _updates = [];
     private StationView.Theme _theme = StationView.Modern;
 
-    protected override double Corner => ClockSettings.Current.Look == Look.Lcd ? 7 : 14;
+    protected override double Corner => StationView.FrameCorner(ClockSettings.Current.Look);
 
     public ClockWindow() : base("position", defaultTop: 24)
     {
@@ -59,7 +59,7 @@ public class ClockWindow : WidgetWindow
     private void Build()
     {
         var s = ClockSettings.Current;
-        _theme = s.Look == Look.Lcd ? StationView.Lcd : StationView.Modern;
+        _theme = StationView.ThemeFor(s.Look);
         _updates.Clear();
 
         var wide = s.Layout == Layout.Horizontal;
@@ -83,7 +83,9 @@ public class ClockWindow : WidgetWindow
 
         var frame = new Border
         {
-            Background = Appearance.Frame(((SolidColorBrush)_theme.Frame).Color),
+            Background = StationView.FrameBackground(_theme),
+            BorderBrush = _theme.FrameBorder,
+            BorderThickness = new Thickness(_theme.FrameBorder is null ? 0 : 1),
             CornerRadius = new CornerRadius(Corner),
             Padding = new Thickness(8),
             MinWidth = 260,
@@ -306,7 +308,7 @@ public class ClockWindow : WidgetWindow
             if (alarm.Enabled)
             {
                 power.Background = _theme.Text;
-                power.Foreground = _theme == StationView.Lcd ? _theme.Tile : _theme.Frame;
+                power.Foreground = _theme.Kind == Look.Lcd ? _theme.Tile : _theme.Light ? Brushes.White : _theme.Kind == Look.Glass ? Brushes.Black : _theme.Frame;
             }
             var row = new DockPanel();
             DockPanel.SetDock(time, Dock.Left);
