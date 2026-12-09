@@ -2,10 +2,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using DesktopWidgets.Weather;
 
 namespace DesktopWidgets;
 
-// A small colour picker: a field for saturation and brightness, a bar for the hue.
+// A small colour picker in the style of the widgets: a field for saturation and brightness, a bar for the hue.
 public sealed class ColorPicker : Window
 {
     private const double FieldSize = 220, BarWidth = 24;
@@ -18,8 +19,8 @@ public sealed class ColorPicker : Window
         Width = 14, Height = 14, Stroke = Brushes.White, StrokeThickness = 2, IsHitTestVisible = false,
         Effect = new System.Windows.Media.Effects.DropShadowEffect { ShadowDepth = 0, BlurRadius = 3, Opacity = 1 },
     };
-    private readonly Border _preview = new() { Height = 28, CornerRadius = new CornerRadius(4), BorderBrush = Brushes.Gray, BorderThickness = new Thickness(1) };
-    private readonly TextBox _hex = new() { Width = 90, MaxLength = 7, VerticalContentAlignment = VerticalAlignment.Center };
+    private readonly Border _preview = new() { Width = 60, Height = 28, CornerRadius = new CornerRadius(4), Margin = new Thickness(0, 0, 10, 0) };
+    private readonly TextBox _hex = new() { Width = 90, MaxLength = 7, BorderThickness = new Thickness(0), Background = Brushes.Transparent, VerticalContentAlignment = VerticalAlignment.Center };
     private readonly SolidColorBrush _hue = new(Colors.Red);
 
     private double _h, _s, _v;
@@ -27,16 +28,20 @@ public sealed class ColorPicker : Window
 
     private ColorPicker(Color start)
     {
+        var cards = new Cards(StationSettings.Current.Look);
+        var theme = cards.Theme;
         Title = L.T("Grundfarbe wählen", "Pick base colour");
         SizeToContent = SizeToContent.WidthAndHeight;
         ResizeMode = ResizeMode.NoResize;
+        WindowStyle = WindowStyle.None;
+        AllowsTransparency = true;
+        Background = Brushes.Transparent;
+        ShowInTaskbar = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-#pragma warning disable WPF0001
-        ThemeMode = ThemeMode.System;
-#pragma warning restore WPF0001
 
         // Saturation to the right, brightness upwards.
         _field.Background = _hue;
+        _field.CornerRadius = new CornerRadius(theme.Corner);
         _field.Child = new Grid
         {
             Children =
@@ -46,6 +51,7 @@ public sealed class ColorPicker : Window
                 _fieldMarks,
             },
         };
+        _bar.CornerRadius = new CornerRadius(theme.Corner);
         _bar.Background = new LinearGradientBrush(
         [
             new GradientStop(Color.FromRgb(255, 0, 0), 0), new GradientStop(Color.FromRgb(255, 255, 0), 1 / 6.0),
@@ -54,39 +60,82 @@ public sealed class ColorPicker : Window
             new GradientStop(Color.FromRgb(255, 0, 0), 1),
         ], 90);
         _bar.Child = _barMarks;
+        _barMarks.ClipToBounds = true;
 
         _fieldMarks.Children.Add(_dot);
-        _field.MouseDown += (_, e) => { _field.CaptureMouse(); PickField(e); };
+        _field.MouseLeftButtonDown += (_, e) => { _field.CaptureMouse(); PickField(e); e.Handled = true; };
         _field.MouseMove += (_, e) => { if (_field.IsMouseCaptured) PickField(e); };
-        _field.MouseUp += (_, _) => _field.ReleaseMouseCapture();
-        _bar.MouseDown += (_, e) => { _bar.CaptureMouse(); PickBar(e); };
+        _field.MouseLeftButtonUp += (_, _) => _field.ReleaseMouseCapture();
+        _bar.MouseLeftButtonDown += (_, e) => { _bar.CaptureMouse(); PickBar(e); e.Handled = true; };
         _bar.MouseMove += (_, e) => { if (_bar.IsMouseCaptured) PickBar(e); };
-        _bar.MouseUp += (_, _) => _bar.ReleaseMouseCapture();
+        _bar.MouseLeftButtonUp += (_, _) => _bar.ReleaseMouseCapture();
 
+        _hex.FontFamily = theme.Font;
+        _hex.FontSize = 13;
+        _hex.Foreground = theme.Text;
+        _hex.CaretBrush = theme.Text;
+        _hex.SelectionBrush = theme.Muted;
         _hex.TextChanged += (_, _) =>
         {
             if (_busy || !Appearance.TryParse(_hex.Text, out var typed)) return;
             ToHsv(typed, out _h, out _s, out _v);
             Show(false);
         };
+        _preview.BorderBrush = theme.Muted;
+        _preview.BorderThickness = new Thickness(1);
 
-        var ok = new Button { Content = "OK", IsDefault = true, Padding = new Thickness(24, 4, 24, 4), Margin = new Thickness(0, 0, 8, 0) };
-        var cancel = new Button { Content = L.T("Abbrechen", "Cancel"), IsCancel = true, Padding = new Thickness(16, 4, 16, 4) };
+        Button Make(string text, bool primary)
+        {
+            var button = cards.Button(text);
+            button.Width = 90;
+            button.Height = 30;
+            button.Margin = new Thickness(6, 0, 0, 0);
+            button.Background = primary ? theme.Muted : theme.Tile;
+            button.Foreground = primary ? (theme.Light ? Brushes.White : Brushes.Black) : theme.Text;
+            button.BorderBrush = theme.Border ?? Brushes.Transparent;
+            return button;
+        }
+        var ok = Make("OK", true);
         ok.Click += (_, _) => DialogResult = true;
+        var cancel = Make(L.T("Abbrechen", "Cancel"), false);
+        cancel.Click += (_, _) => DialogResult = false;
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Escape) DialogResult = false;
+            else if (e.Key == Key.Enter) DialogResult = true;
+        };
 
-        var pickers = new StackPanel { Orientation = Orientation.Horizontal };
+        var pickers = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0), HorizontalAlignment = HorizontalAlignment.Center };
         pickers.Children.Add(_field);
         pickers.Children.Add(_bar);
-        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-        buttons.Children.Add(ok);
-        buttons.Children.Add(cancel);
+        var hexBox = new Border
+        {
+            Background = theme.Tile, BorderBrush = theme.Border, BorderThickness = new Thickness(theme.Border is null ? 0 : 1),
+            CornerRadius = new CornerRadius(4), Padding = new Thickness(8, 3, 8, 3), Height = 30, Child = _hex,
+        };
         var line = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
-        _preview.Width = 60;
-        _preview.Margin = new Thickness(0, 0, 10, 0);
         line.Children.Add(_preview);
-        line.Children.Add(_hex);
+        line.Children.Add(hexBox);
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(ok);
 
-        Content = new StackPanel { Margin = new Thickness(16), Children = { pickers, line, buttons } };
+        var content = new StackPanel { Width = FieldSize + BarWidth + 12 };
+        content.Children.Add(cards.Text(L.T("Grundfarbe", "Base colour"), 15));
+        content.Children.Add(pickers);
+        content.Children.Add(line);
+        content.Children.Add(buttons);
+        var tile = cards.Tile(content);
+        tile.Padding = new Thickness(14);
+
+        // Nearly opaque: there is no blur behind this window to keep it readable.
+        var frame = cards.Frame(tile);
+        frame.Width = double.NaN;
+        var color = ((SolidColorBrush)theme.Frame).Color;
+        color.A = Math.Max(color.A, (byte)0xF0);
+        frame.Background = new SolidColorBrush(color);
+        frame.MouseLeftButtonDown += (_, e) => DragMove();
+        Content = frame;
 
         ToHsv(start, out _h, out _s, out _v);
         Show(true);
