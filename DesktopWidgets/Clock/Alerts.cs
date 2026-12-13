@@ -87,7 +87,7 @@ public static class Alerts
                 continue;
             var due = now.Date + time.ToTimeSpan();
             // Passed since the last check. After a long sleep only recent alarms still ring.
-            if (_checked < due && due <= now && now - due < TimeSpan.FromMinutes(10))
+            if (_checked < due && due <= now && now - due < TimeSpan.FromMinutes(10) && alarm.RingsOn(due.DayOfWeek))
             {
                 AlarmLog.Write($"alarm {alarm.Time} is due, {(now - due).TotalSeconds:0} s late, radio: {alarm.Radio?.Name ?? "none"}");
                 Ring(L.T($"Wecker {alarm.Time}", $"Alarm {alarm.Time}"), radio: alarm.Radio);
@@ -109,11 +109,7 @@ public static class Alerts
         var next = _snoozed?.At;
         foreach (var alarm in ClockSettings.Current.Alarms.Where(a => a.Enabled))
         {
-            if (!TimeOnly.TryParseExact(alarm.Time, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-                continue;
-            var due = now.Date + time.ToTimeSpan();
-            if (due <= now) due = due.AddDays(1);
-            if (next is null || due < next) next = due;
+            if (alarm.NextDue(now) is { } due && (next is null || due < next)) next = due;
         }
         // Sent to sleep within that last minute: wake at the alarm itself.
         Wake.At(next?.AddMinutes(-1) is { } early && early > now ? early : next);

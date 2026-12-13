@@ -294,7 +294,7 @@ public class ClockWindow : WidgetWindow
             time.Text = alarm.Time;
             time.Width = 62;
             var kind = Text(12, muted: true);
-            kind.Text = (alarm.Daily ? L.T("täglich", "daily") : L.T("einmal", "once")) + (alarm.Radio is null ? "" : " ♪");
+            kind.Text = alarm.Repeat() + (alarm.Radio is null ? "" : " ♪");
             kind.ToolTip = alarm.Radio?.Name;
             var left = Text(12, muted: true, align: TextAlignment.Right);
             // Filled while the alarm is on. Saving rebuilds the widget.
@@ -322,15 +322,17 @@ public class ClockWindow : WidgetWindow
 
             _updates.Add(utc =>
             {
-                if (!alarm.Enabled || !TimeOnly.TryParse(alarm.Time, CultureInfo.InvariantCulture, out var at))
+                var now = utc.ToLocalTime();
+                if (!alarm.Enabled || alarm.NextDue(now) is not { } due)
                 {
                     left.Text = "";
                     return;
                 }
                 // Whole minutes, rounded up.
-                var wait = at - TimeOnly.FromDateTime(utc.ToLocalTime());
-                var minutes = (int)Math.Ceiling(wait.TotalMinutes) % (24 * 60);
-                left.Text = $"in {minutes / 60} h {minutes % 60} min";
+                var minutes = (int)Math.Ceiling((due - now).TotalMinutes);
+                left.Text = minutes < 24 * 60
+                    ? $"in {minutes / 60} h {minutes % 60} min"
+                    : $"in {minutes / (24 * 60)} {L.T("T", "d")} {minutes / 60 % 24} h";
             });
         }
         if (rows.Children.Count == 0)

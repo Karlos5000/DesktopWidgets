@@ -23,9 +23,10 @@
             <TextBlock Text="{l:Tr 'Wecker', 'Alarms'}" FontWeight="SemiBold" Margin="0,16,0,6"/>
             <StackPanel Orientation="Horizontal">
                 <TextBox x:Name="AlarmTimeBox" Width="60" Text="07:00" Padding="2"/>
-                <CheckBox x:Name="DailyBox" Content="{l:Tr 'täglich', 'daily'}" IsChecked="True" Margin="10,0" VerticalAlignment="Center"/>
-                <Button x:Name="AddAlarmButton" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2"/>
+                <Button x:Name="AddAlarmButton" Content="{l:Tr 'Hinzufügen', 'Add'}" Padding="10,2" Margin="10,0,0,0"/>
             </StackPanel>
+            <TextBlock Text="{l:Tr 'Tage (keiner angehakt: einmal)', 'Days (none ticked: once)'}" Margin="0,6,0,4"/>
+            <WrapPanel x:Name="DaysPanel"/>
             <TextBlock Text="{l:Tr 'Weckton', 'Alarm sound'}" Margin="0,6,0,4"/>
             <ComboBox x:Name="AlarmSoundBox"/>
             <TextBlock x:Name="AlarmVolumeLabel" Margin="0,6,0,2"/>

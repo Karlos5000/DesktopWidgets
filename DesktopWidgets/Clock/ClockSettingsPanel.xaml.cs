@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using DesktopWidgets.Music;
@@ -33,6 +34,8 @@ public partial class ClockSettingsPanel : UserControl
         ShowLists();
         AlarmVolumeSlider.Value = settings.AlarmVolume;
         ShowVolume();
+        foreach (var day in Alarm.Week)
+            DaysPanel.Children.Add(new CheckBox { Content = Alarm.DayName(day), Tag = day, IsChecked = true, Margin = new Thickness(0, 0, 10, 2) });
 
         // Attached after the initial values, so opening the window saves nothing.
         LayoutBox.SelectionChanged += (_, _) => Apply();
@@ -121,10 +124,12 @@ public partial class ClockSettingsPanel : UserControl
             AlarmStatus.Text = L.T("Uhrzeit bitte so eingeben: 07:30", "Please enter the time like 07:30");
             return;
         }
+        var days = DaysPanel.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (DayOfWeek)b.Tag).ToList();
         ClockSettings.Current.Alarms.Add(new Alarm
         {
             Time = time.ToString("HH:mm", CultureInfo.InvariantCulture),
-            Daily = DailyBox.IsChecked == true,
+            Daily = days.Count > 0,
+            Days = days.Count < 7 ? days : [],
             Radio = ChosenRadio(),
         });
         Save();
